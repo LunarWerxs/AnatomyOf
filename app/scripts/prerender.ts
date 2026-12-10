@@ -157,7 +157,7 @@ function noscriptFor(def: LanguageDef, all: LanguageDef[]): string {
     .join('\n        ')
   return `<noscript>
       <main>
-        <h1>${h1}</h1>
+        <h2>${h1}</h2>
         <p>${esc(plain(def.note))}</p>
         ${exts}
         <p>Every part of the example below is labelled and explained. This page is one of ${'{{TOTAL}}'} annotated tours on AnatomyOf, a free, open-source project by <a href="https://lunarwerx.com/">LunarWerx Studios</a>.</p>
@@ -192,7 +192,8 @@ function jsonLdFor(def: LanguageDef, url: string): string {
       {
         '@type': 'Organization',
         '@id': 'https://lunarwerx.com/#org',
-        name: 'LunarWerx Studios',
+        name: 'LunarWerx',
+        legalName: 'LunarWerx LLC',
         url: 'https://lunarwerx.com/',
         logo: 'https://lunarwerx.com/logowhite.webp',
         sameAs: ['https://github.com/LunarWerxs'],

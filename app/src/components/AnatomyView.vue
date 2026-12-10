@@ -277,6 +277,26 @@ function setVariant(value: unknown) {
       </div>
     </Transition>
 
+    <!-- Plain text and real links under the tour: what the site is, and crawlable routes to
+         more tours (the sidebar renders buttons, not links). Static, so it hydrates as written. -->
+    <section id="about" class="mx-auto mt-6 max-w-3xl text-center text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+      <h2 class="font-semibold">About AnatomyOf</h2>
+      <p class="mt-1">
+        AnatomyOf is a free, MIT-licensed set of interactive, annotated tours of source files, one
+        language at a time, built by LunarWerx. Color-coded callouts are wired to the exact lines
+        they describe, for developers meeting a new language or refreshing a familiar one. Concept
+        tours apply the same idea to a website, a settings screen, an email and a CI pipeline.
+      </p>
+      <p class="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 underline">
+        <a href="/python/">Python</a>
+        <a href="/javascript/">JavaScript</a>
+        <a href="/typescript/">TypeScript</a>
+        <a href="/rust/">Rust</a>
+        <a href="/#about">About</a>
+        <a href="https://lunarwerx.com/#contact">Contact</a>
+      </p>
+    </section>
+
     <AnnotationDialog
       :annotation="dialogAnnotation"
       :shiki-lang="language.shikiLang"
