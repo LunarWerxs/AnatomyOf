@@ -293,7 +293,7 @@ function setVariant(value: unknown) {
         <a href="/typescript/">TypeScript</a>
         <a href="/rust/">Rust</a>
         <a href="/#about">About</a>
-        <a href="https://lunarwerx.com/#contact">Contact</a>
+        <a href="/contact.html">Contact</a>
       </p>
     </section>
 
