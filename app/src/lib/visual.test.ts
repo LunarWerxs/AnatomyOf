@@ -3,8 +3,20 @@
 // hand-derived from the module's own layout constants, so a wrong constant or
 // a flipped comparison in the source changes a concrete expected number here.
 import { describe, expect, it } from 'vitest'
+import { github } from '../data/github'
+import { javascript } from '../data/javascript'
+import { rust } from '../data/rust'
 import type { GraphPanel, TimelinePanel, TopologyPanel } from './types'
-import { layoutGraph, layoutTimeline, layoutTopology, visualRefs } from './visual'
+import {
+  GRAPH_RIGHT,
+  layoutGraph,
+  layoutTimeline,
+  layoutTopology,
+  TL_LEFT,
+  TL_RIGHT,
+  VIEW_W,
+  visualRefs,
+} from './visual'
 
 describe('layoutTopology', () => {
   it('centers a single plain node in a single zone spanning the full width', () => {
@@ -120,10 +132,11 @@ describe('layoutGraph', () => {
 
   it('spaces columns evenly across the usable width and places lanes by row', () => {
     const layout = layoutGraph(panel)
+    expect(GRAPH_RIGHT).toBe(72)
     expect(layout.nodes.map((n) => [n.x, n.y])).toEqual([
       [150, 54],
-      [435, 140],
-      [720, 54],
+      [419, 140],
+      [688, 54],
     ])
     expect(layout.height).toBe(212)
     expect(layout.radius).toBe(9)
@@ -131,18 +144,18 @@ describe('layoutGraph', () => {
 
   it("bounds each lane's track to the x-extent of the nodes that actually sit in it", () => {
     const [main, feature] = layoutGraph(panel).lanes
-    expect(main).toEqual({ id: 'main', label: 'main', y: 54, x1: 150, x2: 720 })
-    expect(feature).toEqual({ id: 'feature', label: 'feature', y: 140, x1: 435, x2: 435 })
+    expect(main).toEqual({ id: 'main', label: 'main', y: 54, x1: 150, x2: 688 })
+    expect(feature).toEqual({ id: 'feature', label: 'feature', y: 140, x1: 419, x2: 419 })
   })
 
   it('draws a same-lane link straight and a cross-lane link as a curve', () => {
     const [crossLane, sameLane] = layoutGraph(panel).links
     expect(crossLane.sameLane).toBe(false)
-    expect(crossLane.path).toBe('M150 54 C292.5 54, 292.5 140, 435 140')
+    expect(crossLane.path).toBe('M150 54 C284.5 54, 284.5 140, 419 140')
     expect(crossLane.labelY).toBe(101) // sameLane ? -12 : 4
 
     expect(sameLane.sameLane).toBe(true)
-    expect(sameLane.path).toBe('M150 54 L720 54')
+    expect(sameLane.path).toBe('M150 54 L688 54')
     expect(sameLane.labelY).toBe(42) // sameLane ? -12 : 4
   })
 
@@ -171,7 +184,10 @@ describe('layoutTimeline', () => {
 
   it('places bars on successive rows and scales start/end against max', () => {
     const layout = layoutTimeline(panel)
-    expect(layout.bars[0]).toMatchObject({ x: 150, y: 52, w: 257 })
+    expect(TL_LEFT).toBe(175)
+    expect(TL_RIGHT).toBe(175)
+    expect(layout.labelX).toBe(165)
+    expect(layout.bars[0]).toMatchObject({ x: 175, y: 52, w: 205 })
     expect(layout.bars[1].y).toBe(90)
     expect(layout.axisY).toBe(144)
   })
@@ -182,13 +198,13 @@ describe('layoutTimeline', () => {
       max: 1000,
       bars: [{ id: 'b', ref: 'r', label: 'B', start: 0, end: 1 }],
     }
-    // Actual scaled width would be 514/1000 ≈ 0.5px; the floor is 4.
+    // Actual scaled width would be 410/1000 = 0.41px; the floor is 4.
     expect(layoutTimeline(tiny).bars[0].w).toBe(4)
   })
 
   it('places a marker between the bars and the axis, spanning y1 to y2', () => {
     const [marker] = layoutTimeline(panel).markers
-    expect(marker.x).toBeCloseTo(561.2, 5)
+    expect(marker.x).toBeCloseTo(503, 5)
     expect(marker.y1).toBe(40)
     expect(marker.y2).toBe(138)
   })
@@ -196,8 +212,8 @@ describe('layoutTimeline', () => {
   it('generates 4 evenly spaced ticks (0, 1/3, 2/3, max) labelled with the unit suffix', () => {
     const ticks = layoutTimeline(panel).ticks
     expect(ticks).toHaveLength(4)
-    expect(ticks[0]).toEqual({ x: 150, label: '0s' })
-    expect(ticks[3]).toEqual({ x: 664, label: '100s' })
+    expect(ticks[0]).toEqual({ x: 175, label: '0s' })
+    expect(ticks[3]).toEqual({ x: 585, label: '100s' })
     expect(ticks[1].label).toBe('33s')
     expect(ticks[2].label).toBe('67s')
   })
@@ -245,5 +261,52 @@ describe('visualRefs', () => {
       markers: [],
     }
     expect(visualRefs([panel])).toEqual(['barref'])
+  })
+})
+
+describe('real data visual layouts fit within 0..VIEW_W (F-05)', () => {
+  it.each([
+    ['rust', rust],
+    ['javascript', javascript],
+    ['github', github],
+  ])('%s panels stay inside 0..VIEW_W margins', (_name, def) => {
+    for (const panel of def.visual?.panels ?? []) {
+      if (panel.template === 'topology') {
+        const layout = layoutTopology(panel)
+        expect(layout.width).toBe(VIEW_W)
+        for (const z of layout.zones) {
+          expect(z.x).toBeGreaterThanOrEqual(0)
+          expect(z.x + z.w).toBeLessThanOrEqual(VIEW_W)
+        }
+        for (const n of layout.nodes) {
+          expect(n.x).toBeGreaterThanOrEqual(0)
+          expect(n.x + n.w).toBeLessThanOrEqual(VIEW_W)
+        }
+      } else if (panel.template === 'timeline') {
+        const layout = layoutTimeline(panel)
+        expect(layout.width).toBe(VIEW_W)
+        expect(layout.labelX).toBe(165)
+        for (const bar of layout.bars) {
+          expect(bar.x).toBeGreaterThanOrEqual(TL_LEFT)
+          expect(bar.x + bar.w).toBeLessThanOrEqual(VIEW_W - TL_RIGHT)
+        }
+        for (const tick of layout.ticks) {
+          expect(tick.x).toBeGreaterThanOrEqual(TL_LEFT)
+          expect(tick.x).toBeLessThanOrEqual(VIEW_W - TL_RIGHT)
+        }
+        for (const marker of layout.markers) {
+          expect(marker.x).toBeGreaterThanOrEqual(TL_LEFT)
+          expect(marker.x).toBeLessThanOrEqual(VIEW_W - TL_RIGHT)
+        }
+      } else {
+        const layout = layoutGraph(panel)
+        expect(layout.width).toBe(VIEW_W)
+        for (const node of layout.nodes) {
+          expect(node.x).toBeGreaterThanOrEqual(150)
+          expect(node.x + layout.radius).toBeLessThanOrEqual(VIEW_W - GRAPH_RIGHT + layout.radius)
+          expect(node.x).toBeLessThanOrEqual(VIEW_W - GRAPH_RIGHT)
+        }
+      }
+    }
   })
 })

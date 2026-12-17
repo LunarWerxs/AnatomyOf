@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-vue-next'
 import { ToggleGroupItem, ToggleGroupRoot } from 'reka-ui'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { buildAnatomy, buildMockupAnatomy, buildVisualAnatomy } from '../lib/anatomy'
+import { splitInline } from '../lib/inline'
 import type { LanguageDef, ViewVariant } from '../lib/types'
 import AnnotationCard from './AnnotationCard.vue'
 import AnnotationDialog from './AnnotationDialog.vue'
@@ -41,6 +42,7 @@ const titleNoun = computed(() => props.language.titleNoun ?? 'file')
 // Leading space baked in, a whitespace-only text node between </a> and the
 // noun gets trimmed by Vue's template compiler, producing "Bashfile".
 const nounSuffix = computed(() => (titleNoun.value ? ` ${titleNoun.value}` : ''))
+const noteSegments = computed(() => splitInline(props.language.note))
 
 const hoveredId = ref<string | null>(null)
 const dialogId = ref<string | null>(null)
@@ -57,24 +59,14 @@ const rightAnnotations = computed(() =>
 
 const gridEl = useTemplateRef('grid')
 const layoutKey = ref(0)
-let settleTimer: ReturnType<typeof setTimeout> | undefined
-
-// Remeasure connectors after the card/code transitions have settled.
-function scheduleMeasure(delay: number) {
-  clearTimeout(settleTimer)
-  settleTimer = setTimeout(() => {
-    layoutKey.value++
-  }, delay)
-}
 
 watch(resolved, () => {
   hoveredId.value = null
   dialogId.value = null
-  scheduleMeasure(850)
 })
 
 function onCodeRendered() {
-  scheduleMeasure(700)
+  layoutKey.value++
 }
 
 // On touch devices there is no hover, so tapping a part of the code/mockup
@@ -273,12 +265,20 @@ function setVariant(value: unknown) {
         :key="language.id"
         class="mx-auto mt-6 max-w-3xl rounded-lg border-2 border-slate-300 bg-slate-100/90 px-5 py-3 text-center text-sm text-slate-700 shadow-sm md:mt-10 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300"
       >
-        {{ language.note }}
+        <template v-for="(seg, i) in noteSegments" :key="i">
+          <code
+            v-if="seg.kind === 'code'"
+            class="rounded bg-black/10 px-1 py-0.5 font-mono text-[0.9em] dark:bg-white/10"
+          >{{ seg.text }}</code>
+          <strong v-else-if="seg.kind === 'bold'" class="font-semibold">{{ seg.text }}</strong>
+          <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
+          <template v-else>{{ seg.text }}</template>
+        </template>
       </div>
     </Transition>
 
     <!-- Plain text and real links under the tour: what the site is, and crawlable routes to
-         more tours (the sidebar renders buttons, not links). Static, so it hydrates as written. -->
+         more tours. Static, so it hydrates as written. -->
     <section id="about" class="mx-auto mt-6 max-w-3xl text-center text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
       <h2 class="font-semibold">About AnatomyOf</h2>
       <p class="mt-1">

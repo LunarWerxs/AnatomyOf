@@ -46,7 +46,7 @@ CI pipeline, and a GitHub contribution.
 - Light and dark themes.
 - Fully mobile-responsive: tap a callout to pin it, tap again to open its writeup.
 - Syntax highlighting by Shiki, the same engine VS Code uses.
-- Deep-linkable URLs for every language and variant, e.g. /#/python/verbose.
+- Deep-linkable URLs for every language and variant, e.g. /python/verbose.
 - Some entries carry a third "Visual" tab with diagrams (topology, graph, or timeline
   templates) instead of code, for artifacts like a CI pipeline or a GitHub contribution
   where the interesting structure isn't literal source text.
@@ -72,9 +72,11 @@ See /pricing.md for the machine-readable version.
 
 ## Privacy
 
-On page load the site sends one anonymous visit ping to LunarWerx's own endpoint
-(studio.connections.icu): a random visitor id kept in localStorage. Server-side it becomes
-a daily-uniques count (with coarse country) that expires after 90 days.
+AnatomyOf uses no cookies. Unless Do Not Track or Global Privacy Control is enabled,
+on page load the site sends one anonymous visit ping per session to LunarWerx's own
+endpoint (studio.connectionsapi.com) using a random visitor id kept in localStorage
+(which becomes a coarse daily-uniques count with 90-day retention), and loads the
+cookieless ARGUS analytics pixel (analytics.connectionsapi.com/pixel.js?v=2).
 
 ## FAQ
 
@@ -92,10 +94,12 @@ A: 48 programming languages plus 7 concept pages that apply the same annotated-t
 format to non-code artifacts.
 
 Q: Does AnatomyOf track visitors or use cookies?
-A: One anonymous visit ping per page load to LunarWerx's own endpoint.
+A: No cookies. Unless Do Not Track or Global Privacy Control is enabled, it sends one
+anonymous visit ping per session to studio.connectionsapi.com and loads the cookieless
+ARGUS analytics pixel (analytics.connectionsapi.com/pixel.js?v=2).
 
 Q: Can I link someone directly to one language or example?
-A: Yes, every language and variant has a deep-linkable URL, e.g. /#/python/verbose.
+A: Yes, every language and variant has a deep-linkable URL, e.g. /python/verbose.
 
 Q: Does AnatomyOf work on mobile devices?
 A: Yes, fully mobile-responsive; tap a callout to pin it, tap again to open its writeup.

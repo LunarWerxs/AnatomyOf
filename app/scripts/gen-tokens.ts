@@ -24,6 +24,7 @@ import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import { buildAnatomy } from '../src/lib/anatomy'
 import { fnv1a } from '../src/lib/code-hash'
 import { CODE_THEME } from '../src/lib/highlighter'
+import { splitInline } from '../src/lib/inline'
 import type { ExampleVariant, LanguageDef } from '../src/lib/types'
 
 const DATA_DIR = join(import.meta.dir, '..', 'src', 'data')
@@ -49,6 +50,20 @@ const highlighter = await createHighlighterCore({
 type Out = { colors: string[]; examples: Record<string, [string, number][][]> }
 const byLang = new Map<string, Out>()
 
+function addTokens(out: Out, lang: string, text: string): void {
+  const hash = fnv1a(text)
+  if (out.examples[hash]) return
+  const { tokens } = highlighter.codeToTokens(text, { lang, theme: CODE_THEME })
+  out.examples[hash] = tokens.map((line) =>
+    line.map((t) => {
+      const color = t.color ?? ''
+      let i = out.colors.indexOf(color)
+      if (i < 0) i = out.colors.push(color) - 1
+      return [t.content, i] as [string, number]
+    }),
+  )
+}
+
 for (const def of defs.sort((a, b) => a.id.localeCompare(b.id))) {
   if (def.category === 'concept' || !def.examples) continue
   const lang = def.shikiLang
@@ -60,15 +75,12 @@ for (const def of defs.sort((a, b) => a.id.localeCompare(b.id))) {
   byLang.set(lang, out)
   for (const variant of Object.keys(def.examples) as ExampleVariant[]) {
     const { code } = buildAnatomy(def, variant)
-    const { tokens } = highlighter.codeToTokens(code, { lang, theme: CODE_THEME })
-    out.examples[fnv1a(code)] = tokens.map((line) =>
-      line.map((t) => {
-        const color = t.color ?? ''
-        let i = out.colors.indexOf(color)
-        if (i < 0) i = out.colors.push(color) - 1
-        return [t.content, i] as [string, number]
-      }),
-    )
+    addTokens(out, lang, code)
+  }
+  for (const annotation of def.annotations) {
+    for (const seg of [...splitInline(annotation.body), ...splitInline(annotation.details)]) {
+      if (seg.kind === 'code') addTokens(out, lang, seg.text)
+    }
   }
 }
 

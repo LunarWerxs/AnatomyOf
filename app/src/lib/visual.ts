@@ -202,7 +202,7 @@ function layoutTopologyEdges(panel: TopologyPanel, byId: Map<string, LaidNode>):
 const GRAPH_TOP = 54
 const LANE_GAP = 86
 const GRAPH_LEFT = 150
-const GRAPH_RIGHT = 40
+export const GRAPH_RIGHT = 72
 const NODE_R = 9
 
 export interface LaidGraphNode extends GraphNode {
@@ -290,8 +290,8 @@ export function layoutGraph(panel: GraphPanel): GraphLayout {
 
 const TL_TOP = 52
 const TL_ROW = 38
-const TL_LEFT = 150
-const TL_RIGHT = 96
+export const TL_LEFT = 175
+export const TL_RIGHT = 175
 const BAR_H = 20
 
 export interface LaidBar {
@@ -316,6 +316,7 @@ export interface LaidMarker {
 export interface TimelineLayout {
   width: number
   height: number
+  labelX: number
   bars: LaidBar[]
   markers: LaidMarker[]
   axisY: number
@@ -356,7 +357,7 @@ export function layoutTimeline(panel: TimelinePanel): TimelineLayout {
     return { x: x(t), label: `${Math.round(t)}${unit}` }
   })
 
-  return { width: VIEW_W, height: axisY + 34, bars, markers, axisY, ticks }
+  return { width: VIEW_W, height: axisY + 34, labelX: TL_LEFT - 10, bars, markers, axisY, ticks }
 }
 
 /* ── Shared ────────────────────────────────────────────────────────────── */

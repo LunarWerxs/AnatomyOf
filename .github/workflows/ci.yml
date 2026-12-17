@@ -42,6 +42,17 @@ jobs:
         working-directory: app
         run: bun run test
 
+      - name: Build (typecheck, SSR, prerender)
+        working-directory: app
+        run: bun run build
+
+      - name: Check catalog freshness
+        working-directory: app
+        run: git diff --exit-code src/data/catalog.generated.ts
+
+      - name: Python launcher tests
+        run: python -m unittest scripts/test_run_deps.py
+
   # `bun run check:links` probes every outbound URL in the data files against the
   # live web, so it is network-dependent in a way the PR gate must not be: the
   # script's own contract is that a 403 from a bot-blocking host or a 429

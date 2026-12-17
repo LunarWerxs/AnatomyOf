@@ -10,8 +10,8 @@ import {
   Sun,
   X,
 } from 'lucide-vue-next'
-import { TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { computed, ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import { comingSoon } from '../data/comingSoon'
 import type { LanguageMeta } from '../lib/types'
 import BrandMark from './BrandMark.vue'
@@ -19,7 +19,21 @@ import SuggestDialog from './SuggestDialog.vue'
 
 const props = defineProps<{ languages: LanguageMeta[] }>()
 
+const emit = defineEmits<{
+  close: []
+}>()
+
 const model = defineModel<string>({ required: true })
+
+const route = useRoute()
+const variant = computed(() => (route.params.variant === 'verbose' ? 'verbose' : 'minimal'))
+
+const closeButtonEl = ref<HTMLButtonElement | null>(null)
+defineExpose({
+  focusDrawer: () => {
+    closeButtonEl.value?.focus()
+  },
+})
 
 const suggestOpen = ref(false)
 
@@ -103,7 +117,7 @@ function toggleTheme() {
          it actually is: studio, then product. -->
     <a
       href="https://lunarwerx.com/"
-      class="flex items-center gap-1.5 px-4 pt-3 text-[11px] font-medium text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+      class="flex items-center gap-1.5 px-4 pt-3 text-[11px] font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
     >
       <ArrowLeft class="size-3.5 shrink-0" />
       LunarWerx Studios
@@ -115,17 +129,28 @@ function toggleTheme() {
         <div class="truncate text-sm font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
           AnatomyOf
         </div>
-        <div class="text-[11px] text-zinc-500 dark:text-zinc-400">interactive edition</div>
+        <div class="text-[11px] text-zinc-600 dark:text-zinc-400">interactive edition</div>
       </div>
-      <button
-        type="button"
-        class="ms-auto cursor-pointer rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-        :aria-label="themeLabel"
-        @click="toggleTheme"
-      >
-        <Moon class="hidden size-4 dark:block" />
-        <Sun class="size-4 dark:hidden" />
-      </button>
+      <div class="ms-auto flex items-center gap-1">
+        <button
+          type="button"
+          class="cursor-pointer rounded-md p-1.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          :aria-label="themeLabel"
+          @click="toggleTheme"
+        >
+          <Moon class="hidden size-4 dark:block" />
+          <Sun class="size-4 dark:hidden" />
+        </button>
+        <button
+          ref="closeButtonEl"
+          type="button"
+          class="cursor-pointer rounded-md p-1.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 md:hidden dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          aria-label="Close menu"
+          @click="emit('close')"
+        >
+          <X class="size-4" />
+        </button>
+      </div>
     </div>
 
     <div class="slim-scrollbar flex-1 overflow-y-auto px-2 pb-3" @scroll="onScroll">
@@ -133,20 +158,20 @@ function toggleTheme() {
       <div class="flex items-stretch gap-1.5 px-1 pb-2 pt-1">
         <div class="relative min-w-0 flex-1">
           <Search
-            class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400"
+            class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-500 dark:text-zinc-400"
           />
           <input
             v-model="query"
             type="text"
             placeholder="Search…"
             aria-label="Search file types"
-            class="w-full rounded-md border border-zinc-200 bg-zinc-50 py-1.5 ps-8 pe-7 text-[13px] text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-500"
+            class="w-full rounded-md border border-zinc-200 bg-zinc-50 py-1.5 ps-8 pe-7 text-[13px] text-zinc-800 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-zinc-500"
           />
           <button
             v-if="query"
             type="button"
             aria-label="Clear search"
-            class="absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+            class="absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
             @click="query = ''"
           >
             <X class="size-3.5" />
@@ -155,7 +180,7 @@ function toggleTheme() {
         <!-- Order of the Languages group; the icon shows the order in effect -->
         <button
           type="button"
-          class="flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 px-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          class="flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 px-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           :aria-label="
             sortMode === 'popularity'
               ? 'Languages sorted by popularity. Sort A to Z instead'
@@ -173,56 +198,79 @@ function toggleTheme() {
         </button>
       </div>
 
-      <TabsRoot v-model="model" orientation="vertical">
-        <TabsList class="flex flex-col gap-0.5" aria-label="Languages and concepts">
+      <nav aria-label="Languages and concepts">
+        <template v-if="languageItems.length">
           <div
-            v-if="languageItems.length"
-            class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
+            id="sidebar-languages-heading"
+            class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
           >
             Languages
           </div>
-          <TabsTrigger
-            v-for="lang in languageItems"
-            :key="lang.id"
-            :value="lang.id"
-            class="group flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-1 text-start text-[13px] font-medium text-zinc-600 transition-colors hover:bg-zinc-100 data-[state=active]:bg-zinc-900 data-[state=active]:text-white dark:text-zinc-400 dark:hover:bg-zinc-800 dark:data-[state=active]:bg-zinc-100 dark:data-[state=active]:text-zinc-900"
-          >
-            <span
-              class="size-1.5 shrink-0 rounded-full"
-              :style="{ backgroundColor: lang.accentHex }"
-            />
-            {{ lang.name }}
-            <span
-              class="ms-auto text-[10px] text-zinc-400 group-data-[state=active]:text-zinc-400 dark:text-zinc-500 dark:group-data-[state=active]:text-zinc-500"
-            >
-              {{ lang.extensions.join(' ') }}
-            </span>
-          </TabsTrigger>
+          <ul aria-labelledby="sidebar-languages-heading" class="flex flex-col gap-0.5">
+            <li v-for="lang in languageItems" :key="lang.id">
+              <RouterLink
+                :to="`/${lang.id}/${variant}`"
+                :aria-current="lang.id === model ? 'page' : undefined"
+                class="group flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-1 text-start text-[13px] font-medium transition-colors"
+                :class="
+                  lang.id === model
+                    ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                    : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                "
+              >
+                <span
+                  class="size-1.5 shrink-0 rounded-full"
+                  :style="{ backgroundColor: lang.accentHex }"
+                />
+                {{ lang.name }}
+                <span
+                  class="ms-auto text-[10px]"
+                  :class="
+                    lang.id === model
+                      ? 'text-zinc-300 dark:text-zinc-600'
+                      : 'text-zinc-600 dark:text-zinc-400'
+                  "
+                >
+                  {{ lang.extensions.join(' ') }}
+                </span>
+              </RouterLink>
+            </li>
+          </ul>
+        </template>
 
+        <template v-if="conceptItems.length">
           <div
-            v-if="conceptItems.length"
-            class="mt-4 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
+            id="sidebar-concepts-heading"
+            class="mt-4 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
           >
             Concepts
           </div>
-          <TabsTrigger
-            v-for="lang in conceptItems"
-            :key="lang.id"
-            :value="lang.id"
-            class="group flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-1 text-start text-[13px] font-medium text-zinc-600 transition-colors hover:bg-zinc-100 data-[state=active]:bg-zinc-900 data-[state=active]:text-white dark:text-zinc-400 dark:hover:bg-zinc-800 dark:data-[state=active]:bg-zinc-100 dark:data-[state=active]:text-zinc-900"
-          >
-            <span
-              class="size-1.5 shrink-0 rounded-full"
-              :style="{ backgroundColor: lang.accentHex }"
-            />
-            {{ lang.name }}
-          </TabsTrigger>
-        </TabsList>
-      </TabsRoot>
+          <ul aria-labelledby="sidebar-concepts-heading" class="flex flex-col gap-0.5">
+            <li v-for="lang in conceptItems" :key="lang.id">
+              <RouterLink
+                :to="`/${lang.id}/${variant}`"
+                :aria-current="lang.id === model ? 'page' : undefined"
+                class="group flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-1 text-start text-[13px] font-medium transition-colors"
+                :class="
+                  lang.id === model
+                    ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                    : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                "
+              >
+                <span
+                  class="size-1.5 shrink-0 rounded-full"
+                  :style="{ backgroundColor: lang.accentHex }"
+                />
+                {{ lang.name }}
+              </RouterLink>
+            </li>
+          </ul>
+        </template>
+      </nav>
 
       <div
         v-if="comingItems.length"
-        class="mt-5 px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
+        class="mt-5 px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
       >
         Coming soon
       </div>
@@ -230,16 +278,16 @@ function toggleTheme() {
         <li
           v-for="item in comingItems"
           :key="item.name + item.ext"
-          class="flex items-center gap-2.5 rounded-md px-3 py-1 text-[13px] text-zinc-400 dark:text-zinc-600"
+          class="flex items-center gap-2.5 rounded-md px-3 py-1 text-[13px] text-zinc-600 dark:text-zinc-400"
         >
-          <span class="size-1.5 shrink-0 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+          <span class="size-1.5 shrink-0 rounded-full bg-zinc-400 dark:bg-zinc-600" />
           {{ item.name }}
-          <span class="ms-auto text-[10px] text-zinc-300 dark:text-zinc-700">{{ item.ext }}</span>
+          <span class="ms-auto text-[10px] text-zinc-600 dark:text-zinc-400">{{ item.ext }}</span>
         </li>
         <li>
           <button
             type="button"
-            class="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-3 py-1 text-start text-[13px] text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-sky-600 dark:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-sky-400"
+            class="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-3 py-1 text-start text-[13px] text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-sky-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-sky-400"
             @click="suggestOpen = true"
           >
             <!-- Icon centered in a 6px-wide slot (same footprint as the row
@@ -254,7 +302,7 @@ function toggleTheme() {
         </li>
       </ul>
 
-      <p v-if="noMatches" class="px-3 py-6 text-center text-[13px] text-zinc-400">
+      <p v-if="noMatches" class="px-3 py-6 text-center text-[13px] text-zinc-600 dark:text-zinc-400">
         No matches for “{{ query }}”.
       </p>
     </div>
@@ -272,8 +320,8 @@ function toggleTheme() {
     >
       <img src="/lunarwerx.webp" alt="LunarWerx" class="size-4 shrink-0 rounded" />
       <span class="text-[11px] leading-tight">
-        <span class="text-zinc-400 dark:text-zinc-500">Built by</span>
-        <span class="font-bold text-zinc-600 dark:text-zinc-300">LunarWerx</span>
+        <span class="text-zinc-600 dark:text-zinc-400">Built by </span>
+        <span class="font-bold text-zinc-700 dark:text-zinc-300">LunarWerx</span>
       </span>
     </a>
 

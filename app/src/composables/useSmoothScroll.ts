@@ -21,16 +21,17 @@ export function useSmoothScroll(
   wrapper: Ref<HTMLElement | null>,
   content: Ref<HTMLElement | null>,
 ) {
-  let lenis: { raf: (time: number) => void; destroy: () => void } | null = null
+  let lenis: InstanceType<typeof import('lenis').default> | null = null
   let rafId = 0
   let disposed = false
+  let cleanupListeners: (() => void) | null = null
 
   onMounted(async () => {
     const wrapperEl = wrapper.value
     if (!wrapperEl || prefersReducedMotion()) return
     // Lenis only smooths wheel/trackpad input. A device with no fine pointer at all (a phone)
     // never produces any, so there it would only cost an 18 kB chunk, a layout pass and a
-    // requestAnimationFrame loop that runs for the life of the page.
+    // scroll listener.
     if (!window.matchMedia('(any-pointer: fine)').matches) return
 
     let Lenis: typeof import('lenis').default
@@ -49,15 +50,42 @@ export function useSmoothScroll(
     })
 
     const raf = (time: number) => {
-      lenis?.raf(time)
+      rafId = 0
+      if (disposed || !lenis) return
+      lenis.raf(time)
+      if (lenis.isScrolling === 'smooth' && !lenis.isStopped) {
+        rafId = requestAnimationFrame(raf)
+      }
+    }
+
+    const startRaf = () => {
+      if (disposed || rafId || !lenis) return
+      // Reset Lenis's internal clock so resuming after an idle pause never
+      // leaps forward by the entire idle duration on the first frame.
+      lenis.time = 0
       rafId = requestAnimationFrame(raf)
     }
-    rafId = requestAnimationFrame(raf)
+
+    const onScroll = () => {
+      if (lenis?.isScrolling === 'smooth') startRaf()
+    }
+
+    wrapperEl.addEventListener('wheel', startRaf, { passive: true })
+    const unsubVirtual = lenis.on('virtual-scroll', startRaf)
+    const unsubScroll = lenis.on('scroll', onScroll)
+    cleanupListeners = () => {
+      wrapperEl.removeEventListener('wheel', startRaf)
+      unsubVirtual()
+      unsubScroll()
+    }
   })
 
   onBeforeUnmount(() => {
     disposed = true
+    cleanupListeners?.()
+    cleanupListeners = null
     if (rafId) cancelAnimationFrame(rafId)
+    rafId = 0
     lenis?.destroy()
     lenis = null
   })

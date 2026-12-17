@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft, Github, Menu } from 'lucide-vue-next'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppSidebar from './components/AppSidebar.vue'
 import BrandMark from './components/BrandMark.vue'
@@ -32,6 +32,44 @@ useSmoothScroll(scrollEl, contentEl)
 
 // Off-canvas drawer on mobile; static sidebar on md+.
 const sidebarOpen = ref(false)
+const isMobile = ref(false)
+const menuButtonEl = ref<HTMLButtonElement | null>(null)
+const sidebarRef = ref<{ focusDrawer: () => void } | null>(null)
+
+function openSidebar() {
+  sidebarOpen.value = true
+  nextTick(() => sidebarRef.value?.focusDrawer())
+}
+
+function closeSidebar(restoreFocus = false) {
+  sidebarOpen.value = false
+  if (restoreFocus) nextTick(() => menuButtonEl.value?.focus())
+}
+
+function onKeyDown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && sidebarOpen.value && isMobile.value && !event.defaultPrevented) {
+    event.preventDefault()
+    closeSidebar(true)
+  }
+}
+
+let mdMq: MediaQueryList | null = null
+function updateIsMobile() {
+  if (mdMq) isMobile.value = !mdMq.matches
+}
+
+onMounted(() => {
+  mdMq = window.matchMedia('(min-width: 768px)')
+  updateIsMobile()
+  mdMq.addEventListener('change', updateIsMobile)
+  window.addEventListener('keydown', onKeyDown)
+})
+
+onBeforeUnmount(() => {
+  mdMq?.removeEventListener('change', updateIsMobile)
+  window.removeEventListener('keydown', onKeyDown)
+})
+
 // Close the drawer whenever the route changes (e.g. a language was picked).
 watch(
   () => route.fullPath,
@@ -49,14 +87,21 @@ watch(
     <div
       v-if="sidebarOpen"
       class="fixed inset-0 z-40 bg-black/40 md:hidden"
-      @click="sidebarOpen = false"
+      @click="closeSidebar(true)"
     />
 
     <AppSidebar
+      ref="sidebarRef"
       v-model="selectedId"
       :languages="languages"
+      :inert="!sidebarOpen && isMobile"
       class="fixed inset-y-0 left-0 z-50 shadow-xl transition-transform duration-300 md:static md:z-auto md:translate-x-0 md:shadow-none"
-      :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
+      :class="
+        sidebarOpen
+          ? 'visible translate-x-0'
+          : 'invisible -translate-x-full md:visible md:translate-x-0'
+      "
+      @close="closeSidebar(true)"
     />
 
     <main class="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -108,10 +153,12 @@ watch(
           <ArrowLeft class="size-5" />
         </a>
         <button
+          ref="menuButtonEl"
           type="button"
           class="cursor-pointer rounded-md p-1.5 text-zinc-600 transition-colors hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800"
           aria-label="Open menu"
-          @click="sidebarOpen = true"
+          :aria-expanded="sidebarOpen"
+          @click="openSidebar"
         >
           <Menu class="size-5" />
         </button>

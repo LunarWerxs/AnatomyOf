@@ -177,7 +177,8 @@ function loop() {
   rafId = performance.now() < trackUntil ? requestAnimationFrame(loop) : null
 }
 
-// A data swap invalidates every position; blank out and re-track from scratch.
+// A data swap invalidates every position; blank out and re-track from scratch
+// after Vue patches the DOM so compute() reads incoming elements, not outgoing ones.
 watch(
   () => props.annotations,
   () => {
@@ -187,11 +188,17 @@ watch(
     // Covers the code-panel height transition (500ms) + card fly-in (450ms + stagger).
     track(900)
   },
+  { flush: 'post' },
 )
 
+// One-shot settle remeasure once the panel transition finishes; avoids chaining a second 900ms loop.
 watch(
   () => props.layoutKey,
-  () => track(900),
+  () => {
+    elementCache = new Map()
+    compute()
+  },
+  { flush: 'post' },
 )
 
 onMounted(() => track(900))

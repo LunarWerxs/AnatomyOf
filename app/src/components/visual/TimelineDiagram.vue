@@ -91,7 +91,7 @@ const on = (ref: string) => props.activeId === ref
       :class="accent(bar.ref)"
     >
       <text
-        :x="140"
+        :x="layout.labelX"
         :y="bar.labelY"
         text-anchor="end"
         class="fill-zinc-500 font-mono text-[10.5px] dark:fill-zinc-400"

@@ -55,13 +55,23 @@ function formatRange([start, end]: [number, number]): string {
             <DialogTitle
               class="text-base font-extrabold uppercase tracking-wide text-zinc-900 dark:text-zinc-100"
             >
-              {{ annotation.title }}
+              <template v-for="(seg, i) in splitInline(annotation.title)" :key="i">
+                <code
+                  v-if="seg.kind === 'code'"
+                  class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[0.9em] font-semibold normal-case dark:bg-zinc-800"
+                >{{ seg.text }}</code>
+                <strong v-else-if="seg.kind === 'bold'">{{ seg.text }}</strong>
+                <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
+                <template v-else>{{ seg.text }}</template>
+              </template>
             </DialogTitle>
           </div>
 
           <DialogDescription class="mt-2 text-sm font-medium text-zinc-600 dark:text-zinc-300">
             <template v-for="(seg, i) in splitInline(annotation.body)" :key="i">
-              <CodeChip v-if="seg.code" :text="seg.text" :lang="shikiLang" />
+              <CodeChip v-if="seg.kind === 'code'" :text="seg.text" :lang="shikiLang" />
+              <strong v-else-if="seg.kind === 'bold'" class="font-semibold">{{ seg.text }}</strong>
+              <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
               <template v-else>{{ seg.text }}</template>
             </template>
           </DialogDescription>
@@ -69,7 +79,11 @@ function formatRange([start, end]: [number, number]): string {
           <div class="mt-4 space-y-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
             <p v-for="(para, p) in paragraphs" :key="p">
               <template v-for="(seg, i) in splitInline(para)" :key="i">
-                <CodeChip v-if="seg.code" :text="seg.text" :lang="shikiLang" />
+                <CodeChip v-if="seg.kind === 'code'" :text="seg.text" :lang="shikiLang" />
+                <strong v-else-if="seg.kind === 'bold'" class="font-semibold">{{
+                  seg.text
+                }}</strong>
+                <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
                 <template v-else>{{ seg.text }}</template>
               </template>
             </p>
@@ -86,7 +100,7 @@ function formatRange([start, end]: [number, number]): string {
           </a>
 
           <div v-if="annotation.ranges.length" class="mt-5 flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
               In this example:
             </span>
             <span
@@ -99,7 +113,7 @@ function formatRange([start, end]: [number, number]): string {
           </div>
 
           <DialogClose
-            class="absolute right-3 top-3 cursor-pointer rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            class="absolute right-3 top-3 cursor-pointer rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             aria-label="Close"
           >
             <X class="size-4" />

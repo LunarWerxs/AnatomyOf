@@ -2,6 +2,7 @@
 import type { BundledLanguage, ThemedToken } from 'shiki'
 import { shallowRef, watch } from 'vue'
 import { CODE_THEME, getHighlighter } from '../lib/highlighter'
+import { peekPrebuiltTokens, prebuiltTokens } from '../lib/prebuilt-tokens'
 
 const props = defineProps<{
   text: string
@@ -10,24 +11,36 @@ const props = defineProps<{
 
 // Shiki tokens for the fragment (single logical line). Rendered on a dark
 // chip so the One-Dark colors read well in both light and dark page themes.
-const tokens = shallowRef<ThemedToken[] | null>(null)
+// Prebuilt tokens are checked first so opening a modal in the default dark
+// theme needs zero Shiki chunk download or live tokenization.
+const initial = peekPrebuiltTokens(props.lang, props.text)
+const tokens = shallowRef<ThemedToken[] | null>(initial?.[0] ?? null)
 
 watch(
-  () => [props.text, props.lang],
-  async () => {
-    const snapshot = props.text
+  () => [props.text, props.lang] as const,
+  async ([text, lang]) => {
+    const sync = peekPrebuiltTokens(lang, text)
+    if (sync) {
+      tokens.value = sync[0] ?? null
+      return
+    }
     try {
-      const highlighter = await getHighlighter(props.lang, CODE_THEME)
-      const result = highlighter.codeToTokens(props.text, {
-        lang: props.lang as BundledLanguage,
+      const prebuilt = await prebuiltTokens(lang, text)
+      if (prebuilt) {
+        if (text === props.text && lang === props.lang) tokens.value = prebuilt[0] ?? null
+        return
+      }
+      const highlighter = await getHighlighter(lang, CODE_THEME)
+      const result = highlighter.codeToTokens(text, {
+        lang: lang as BundledLanguage,
         theme: CODE_THEME,
       })
-      if (snapshot === props.text) tokens.value = result.tokens[0] ?? null
+      if (text === props.text && lang === props.lang) tokens.value = result.tokens[0] ?? null
     } catch {
-      tokens.value = null
+      if (text === props.text && lang === props.lang) tokens.value = null
     }
   },
-  { immediate: true },
+  { immediate: !initial },
 )
 </script>
 

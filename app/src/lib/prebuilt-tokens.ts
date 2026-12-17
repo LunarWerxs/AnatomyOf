@@ -4,8 +4,9 @@ import { fnv1a } from './code-hash'
 
 /**
  * Build-time highlighting (see scripts/gen-tokens.ts): one JSON per grammar holding the dark
- * theme's tokens for every example, keyed by a hash of the example's code. A cold visit reads
- * its example from here instead of downloading Shiki and tokenizing on the main thread.
+ * theme's tokens for every example and inline code chip, keyed by a hash of the code text. A cold
+ * visit reads its example and modal code chips from here instead of downloading Shiki and tokenizing
+ * on the main thread.
  *
  * The directory is generated and gitignored; when it is empty (a fresh checkout in dev,
  * tests) the glob is empty and every caller falls back to live Shiki.

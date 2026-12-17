@@ -13,6 +13,7 @@ import { waitForNextPaint } from '../lib/next-paint'
 import { peekPrebuiltTokens, prebuiltTokens } from '../lib/prebuilt-tokens'
 import { prefersReducedMotion } from '../lib/reduced-motion'
 import type { ResolvedAnnotation } from '../lib/types'
+import PanelWindow from './PanelWindow.vue'
 
 const props = defineProps<{
   /** Changes whenever code content changes (language + variant) */
@@ -36,23 +37,11 @@ const emit = defineEmits<{
   rendered: []
 }>()
 
-// --- traffic-light easter eggs ---
 const codeTheme = ref<CodeThemeKey>('dark')
-const collapsed = ref(false)
-const shaking = ref(false)
 const chrome = computed(() => CODE_THEME_CHROME[codeTheme.value])
 
 function toggleCodeTheme() {
   codeTheme.value = codeTheme.value === 'dark' ? 'light' : 'dark'
-}
-function toggleCollapsed() {
-  collapsed.value = !collapsed.value
-}
-function nudge() {
-  shaking.value = true
-  window.setTimeout(() => {
-    shaking.value = false
-  }, 450)
 }
 
 /**
@@ -66,6 +55,8 @@ const firstLines = peekPrebuiltTokens(props.shikiLang, props.code)
 /**
  * What the body renders. `group` keys the whole-body crossfade; `lineKeys` key each row inside it,
  * and a row that keeps its key across a variant switch is the same element gliding to a new place.
+ * `annotations` is snapshotted alongside `lines` so an async swap never pairs outgoing lines with
+ * incoming annotations.
  */
 interface Shown {
   key: string
@@ -73,6 +64,7 @@ interface Shown {
   lines: ThemedToken[][]
   texts: string[]
   lineKeys: string[]
+  annotations: ResolvedAnnotation[]
 }
 
 function lineText(line: ThemedToken[]): string {
@@ -84,12 +76,26 @@ function freshKey(): string {
   return `l${lineSerial++}`
 }
 
-function shown(key: string, group: string, lines: ThemedToken[][]): Shown {
-  return { key, group, lines, texts: lines.map(lineText), lineKeys: lines.map(freshKey) }
+function shown(
+  key: string,
+  group: string,
+  lines: ThemedToken[][],
+  annotations: ResolvedAnnotation[],
+): Shown {
+  return {
+    key,
+    group,
+    lines,
+    texts: lines.map(lineText),
+    lineKeys: lines.map(freshKey),
+    annotations,
+  }
 }
 
 const current = shallowRef<Shown | null>(
-  firstLines ? shown(props.panelKey, props.morphGroup ?? props.panelKey, firstLines) : null,
+  firstLines
+    ? shown(props.panelKey, props.morphGroup ?? props.panelKey, firstLines, props.annotations)
+    : null,
 )
 
 /**
@@ -97,20 +103,20 @@ const current = shallowRef<Shown | null>(
  * the same morph group carries matched rows over so they move instead of fading; anything else
  * starts a new group, which the outer Transition crossfades. Reduced motion always crossfades.
  */
-function show(key: string, lines: ThemedToken[][]) {
+function show(key: string, lines: ThemedToken[][], annotations: ResolvedAnnotation[]) {
   const prev = current.value
   const group = prefersReducedMotion() ? key : (props.morphGroup ?? key)
   if (prev && prev.key === key) {
-    current.value = { ...prev, lines, texts: lines.map(lineText) }
+    current.value = { ...prev, lines, texts: lines.map(lineText), annotations }
     return
   }
   if (!prev || prev.group !== group) {
-    current.value = shown(key, group, lines)
+    current.value = shown(key, group, lines, annotations)
     return
   }
   const texts = lines.map(lineText)
   const lineKeys = carryLineKeys(prev.texts, prev.lineKeys, texts, freshKey)
-  current.value = { key, group, lines, texts, lineKeys }
+  current.value = { key, group, lines, texts, lineKeys, annotations }
   // The outer Transition does not run for a morph, so it cannot report the new layout; report it
   // here instead. The connector tracking it triggers follows the rows as they move.
   nextTick(() => emit('rendered'))
@@ -132,31 +138,48 @@ function plainLines(code: string): ThemedToken[][] {
 
 async function tokenize() {
   const key = props.panelKey
+  const code = props.code
+  const shikiLang = props.shikiLang
+  const annotations = props.annotations
   let lines: ThemedToken[][]
+
+  // Check cached prebuilt tokens synchronously first so variant switches (minimal <-> verbose)
+  // swap lines and annotations in the same tick without a microtask desync.
+  if (codeTheme.value === 'dark') {
+    const syncPrebuilt = peekPrebuiltTokens(shikiLang, code)
+    if (syncPrebuilt) {
+      if (!current.value) {
+        await waitForNextPaint()
+        if (key !== props.panelKey) return
+      }
+      show(key, syncPrebuilt, annotations)
+      return
+    }
+  }
+
   // The dark theme's tokens for every shipped example are computed at build time, so the
   // usual first render needs neither Shiki's ~270 kB nor a tokenizing pass on the main thread.
-  const prebuilt =
-    codeTheme.value === 'dark' ? await prebuiltTokens(props.shikiLang, props.code) : null
+  const prebuilt = codeTheme.value === 'dark' ? await prebuiltTokens(shikiLang, code) : null
   if (prebuilt) {
     // On a repeat visit the tokens are cached and would land before the first paint, making
     // that frame lay out every code line; let the page paint once first (measured: first
     // paint ~130 ms sooner on a warm phone visit).
     if (!current.value) await waitForNextPaint()
-    if (key === props.panelKey) show(key, prebuilt)
+    if (key === props.panelKey) show(key, prebuilt, annotations)
     return
   }
   try {
-    const highlighter = await getHighlighter(props.shikiLang, CODE_THEMES[codeTheme.value])
-    lines = highlighter.codeToTokens(props.code, {
-      lang: props.shikiLang as BundledLanguage,
+    const highlighter = await getHighlighter(shikiLang, CODE_THEMES[codeTheme.value])
+    lines = highlighter.codeToTokens(code, {
+      lang: shikiLang as BundledLanguage,
       theme: CODE_THEMES[codeTheme.value],
     }).tokens
   } catch (error) {
     console.error('[anatomy] highlighting failed, showing plain code', error)
-    lines = plainLines(props.code)
+    lines = plainLines(code)
   }
   // Same key on a theme toggle => recolor in place (no crossfade); new key => crossfade.
-  if (key === props.panelKey) show(key, lines)
+  if (key === props.panelKey) show(key, lines, annotations)
 }
 
 watch(() => props.panelKey, tokenize, { immediate: !current.value })
@@ -164,15 +187,22 @@ watch(codeTheme, tokenize)
 
 /**
  * Every line row is a fixed 24px, so the body height is known and animatable. Before the
- * first tokens land it is taken from the code's own line count, not a 96px placeholder:
- * growing from the placeholder pushed everything under the panel down (CLS 0.19 on a cold
- * phone visit).
+ * first tokens land (or while an incoming variant/language is still loading) it is taken from
+ * the incoming code's own line count, not a stale height or 96px placeholder.
  */
 const bodyHeight = computed(() => {
-  if (collapsed.value) return '0px'
-  const lineCount = current.value ? current.value.lines.length : props.code.split('\n').length
+  const lineCount =
+    current.value && current.value.key === props.panelKey
+      ? current.value.lines.length
+      : props.code.split('\n').length
   return `${lineCount * 24 + 24}px`
 })
+
+const displayedAnnotations = computed(() =>
+  current.value && current.value.key === props.panelKey
+    ? props.annotations
+    : (current.value?.annotations ?? props.annotations),
+)
 
 function rangeSpan(annotation: ResolvedAnnotation): number {
   return annotation.ranges.reduce((sum, [start, end]) => sum + (end - start + 1), 0)
@@ -181,7 +211,7 @@ function rangeSpan(annotation: ResolvedAnnotation): number {
 /** Innermost (smallest) annotation covering each line, used for hover + gutter markers. */
 const lineAnnotation = computed(() => {
   const map = new Map<number, ResolvedAnnotation>()
-  for (const annotation of props.annotations) {
+  for (const annotation of displayedAnnotations.value) {
     for (const [start, end] of annotation.ranges) {
       for (let line = start; line <= end; line++) {
         const existing = map.get(line)
@@ -195,7 +225,7 @@ const lineAnnotation = computed(() => {
 })
 
 const activeAnnotation = computed(
-  () => props.annotations.find((a) => a.id === props.activeId) ?? null,
+  () => displayedAnnotations.value.find((a) => a.id === props.activeId) ?? null,
 )
 
 const activeLines = computed(() => {
@@ -223,108 +253,81 @@ function onLineClick(line: number) {
 </script>
 
 <template>
-  <div
-    data-code-panel
-    class="overflow-hidden rounded-xl shadow-2xl ring-1 ring-black/40 transition-colors duration-300 dark:shadow-black/60 dark:ring-white/10"
-    :class="shaking ? 'code-shake' : ''"
-    :style="{ backgroundColor: chrome.bg }"
+  <PanelWindow
+    collapse-label="Collapse code"
+    green-title="Lights?"
+    green-label="Toggle code theme"
+    window-class="ring-1 ring-black/40 transition-colors duration-300 dark:shadow-black/60 dark:ring-white/10"
+    :window-style="{ backgroundColor: chrome.bg }"
+    :header-class="codeTheme === 'dark' ? 'border-white/5' : 'border-black/10'"
+    :body-height="bodyHeight"
+    @green="toggleCodeTheme"
   >
-    <div
-      class="flex items-center gap-2 border-b px-4 py-2.5"
-      :class="codeTheme === 'dark' ? 'border-white/5' : 'border-black/10'"
-    >
-      <button
-        type="button"
-        class="size-3 cursor-pointer rounded-full bg-[#ff5f57] transition-transform hover:scale-110"
-        title="Don’t close me"
-        aria-label="Nudge"
-        @click="nudge"
-      />
-      <button
-        type="button"
-        class="size-3 cursor-pointer rounded-full bg-[#febc2e] transition-transform hover:scale-110"
-        title="Minimise"
-        aria-label="Collapse code"
-        @click="toggleCollapsed"
-      />
-      <button
-        type="button"
-        class="size-3 cursor-pointer rounded-full bg-[#28c840] transition-transform hover:scale-110"
-        title="Lights?"
-        aria-label="Toggle code theme"
-        @click="toggleCodeTheme"
-      />
+    <template #header>
       <Transition name="fade-swap" mode="out-in" :duration="250">
         <span :key="fileName" class="ms-3 font-mono text-xs text-zinc-400">{{ fileName }}</span>
       </Transition>
-    </div>
+    </template>
 
-    <div class="no-scrollbar overflow-x-auto">
+    <!-- `appear` goes in through v-bind, not as an attribute: for an attribute, Vue's SSR
+         compiler wraps the content in an inert <template> until hydration, which would
+         blank the prerendered code. Hydrating never animates it either way. -->
+    <Transition
+      name="code-swap"
+      mode="out-in"
+      v-bind="{ appear: true }"
+      :duration="{ enter: 360, leave: 160 }"
+      @after-enter="emit('rendered')"
+      @after-appear="emit('rendered')"
+    >
       <div
-        class="transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        :style="{ height: bodyHeight }"
+        v-if="current"
+        :key="current.group"
+        class="py-3 font-mono text-[13px] [tab-size:4]"
+        @mouseleave="emit('hoverLine', null)"
       >
-        <!-- `appear` goes in through v-bind, not as an attribute: for an attribute, Vue's SSR
-             compiler wraps the content in an inert <template> until hydration, which would
-             blank the prerendered code. Hydrating never animates it either way. -->
-        <Transition
-          name="code-swap"
-          mode="out-in"
-          v-bind="{ appear: true }"
-          :duration="{ enter: 360, leave: 160 }"
-          @after-enter="emit('rendered')"
-          @after-appear="emit('rendered')"
+        <!-- Rows keep their key across a minimal <-> verbose switch when the line is shared,
+             so the group slides them to their new row (see show() and lib/morph.ts).
+             A leaving row drops its line number so it is never taken for the new row with it. -->
+        <TransitionGroup
+          tag="div"
+          name="code-morph"
+          class="relative"
+          @before-leave="(el: Element) => el.removeAttribute('data-code-line')"
         >
           <div
-            v-if="current"
-            :key="current.group"
-            class="py-3 font-mono text-[13px] [tab-size:4]"
-            @mouseleave="emit('hoverLine', null)"
+            v-for="(line, index) in current.lines"
+            :key="current.lineKeys[index]"
+            :data-code-line="index + 1"
+            class="flex h-6 items-center border-s-2 pe-4 transition-colors duration-75"
+            :class="[
+              lineClasses(index + 1),
+              lineAnnotation.has(index + 1) ? 'cursor-pointer' : '',
+            ]"
+            @mouseenter="emit('hoverLine', lineAnnotation.get(index + 1)?.id ?? null)"
+            @click="onLineClick(index + 1)"
           >
-            <!-- Rows keep their key across a minimal <-> verbose switch when the line is shared,
-                 so the group slides them to their new row (see show() and lib/morph.ts).
-                 A leaving row drops its line number so it is never taken for the new row with it. -->
-            <TransitionGroup
-              tag="div"
-              name="code-morph"
-              class="relative"
-              @before-leave="(el: Element) => el.removeAttribute('data-code-line')"
+            <span
+              class="w-9 shrink-0 select-none pe-3 text-end text-[11px]"
+              :class="chrome.gutter"
             >
-              <div
-                v-for="(line, index) in current.lines"
-                :key="current.lineKeys[index]"
-                :data-code-line="index + 1"
-                class="flex h-6 items-center border-s-2 pe-4 transition-colors duration-75"
-                :class="[
-                  lineClasses(index + 1),
-                  lineAnnotation.has(index + 1) ? 'cursor-pointer' : '',
-                ]"
-                @mouseenter="emit('hoverLine', lineAnnotation.get(index + 1)?.id ?? null)"
-                @click="onLineClick(index + 1)"
-              >
-                <span
-                  class="w-9 shrink-0 select-none pe-3 text-end text-[11px]"
-                  :class="chrome.gutter"
-                >
-                  {{ index + 1 }}
-                </span>
-                <span class="me-2 flex w-1.5 shrink-0 justify-center">
-                  <span
-                    v-if="lineAnnotation.has(index + 1)"
-                    class="size-1.5 rounded-full opacity-70"
-                    :class="accentStyles[lineAnnotation.get(index + 1)!.color].marker"
-                  />
-                </span>
-                <code class="whitespace-pre leading-6">
-                  <span v-for="(token, t) in line" :key="t" :style="{ color: token.color }">{{
-                    token.content
-                  }}</span>
-                </code>
-              </div>
-            </TransitionGroup>
+              {{ index + 1 }}
+            </span>
+            <span class="me-2 flex w-1.5 shrink-0 justify-center">
+              <span
+                v-if="lineAnnotation.has(index + 1)"
+                class="size-1.5 rounded-full opacity-70"
+                :class="accentStyles[lineAnnotation.get(index + 1)!.color].marker"
+              />
+            </span>
+            <code class="whitespace-pre leading-6">
+              <span v-for="(token, t) in line" :key="t" :style="{ color: token.color }">{{
+                token.content
+              }}</span>
+            </code>
           </div>
-        </Transition>
+        </TransitionGroup>
       </div>
-    </div>
-  </div>
+    </Transition>
+  </PanelWindow>
 </template>

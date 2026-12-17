@@ -8,8 +8,8 @@ export const CODE_THEME = CODE_THEMES.dark
 
 /** Panel background, default text and gutter colors per theme (match the Shiki theme). */
 export const CODE_THEME_CHROME: Record<CodeThemeKey, { bg: string; fg: string; gutter: string }> = {
-  dark: { bg: '#282c34', fg: '#abb2bf', gutter: 'text-zinc-600' },
-  light: { bg: '#fafafa', fg: '#383a42', gutter: 'text-zinc-400' },
+  dark: { bg: '#282c34', fg: '#abb2bf', gutter: 'text-zinc-400' },
+  light: { bg: '#fafafa', fg: '#383a42', gutter: 'text-zinc-500' },
 }
 
 type LangModule = { default: LanguageRegistration[] }

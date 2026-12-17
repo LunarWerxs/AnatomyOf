@@ -41,6 +41,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { splitInline } from '../src/lib/inline'
 import type { LanguageDef } from '../src/lib/types'
 
 const ORIGIN = 'https://anatomyof.lunarwerx.com'
@@ -55,10 +56,11 @@ const SSR_ENTRY = resolve(import.meta.dirname, '..', 'dist-ssr', 'entry-server.j
 const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-/** `details` is prose with `backticks` and blank-line paragraphs. Flatten it. */
+/** `details` is prose with `backticks`, `**bold**`, `*italic*`, and blank-line paragraphs. Flatten it. */
 const plain = (s: string): string =>
-  s
-    .replace(/`([^`]*)`/g, '$1')
+  splitInline(s)
+    .map((seg) => seg.text)
+    .join('')
     .replace(/\s+/g, ' ')
     .trim()
 
@@ -151,7 +153,7 @@ function noscriptFor(def: LanguageDef, all: LanguageDef[]): string {
   const callouts = def.annotations
     .map(
       (a) =>
-        `<section><h3>${esc(a.title)}</h3><p>${esc(plain(a.body))}</p>` +
+        `<section><h3>${esc(plain(a.title))}</h3><p>${esc(plain(a.body))}</p>` +
         `<p>${esc(plain(a.details).slice(0, 600))}</p></section>`,
     )
     .join('\n        ')
@@ -314,11 +316,26 @@ if (!existsSync(SSR_ENTRY)) {
 const { render } = (await import(pathToFileURL(SSR_ENTRY).href)) as {
   render: (url: string) => Promise<string>
 }
+/** Inject live language and concept counts into the root index.html without touching `shell`. */
+function withRootCounts(html: string, defs: LanguageDef[]): string {
+  const langCount = defs.filter((d) => d.category !== 'concept').length
+  const conceptCount = defs.filter((d) => d.category === 'concept').length
+  return html
+    .replaceAll('48 programming languages', `${langCount} programming languages`)
+    .replaceAll('48 languages', `${langCount} languages`)
+    .replaceAll('7 concept pages', `${conceptCount} concept pages`)
+}
+
 // The front page is the default tour, rendered like every other.
-writeFileSync(join(DIST, 'index.html'), withApp(shell, await render('/')))
+writeFileSync(join(DIST, 'index.html'), withRootCounts(withApp(shell, await render('/')), defs))
 
 let pages = 0
-const urls: Array<{ loc: string; priority: string }> = [{ loc: `${ORIGIN}/`, priority: '1.0' }]
+const urls: Array<{ loc: string; priority: string }> = [
+  { loc: `${ORIGIN}/`, priority: '1.0' },
+  { loc: `${ORIGIN}/llms.txt`, priority: '0.6' },
+  { loc: `${ORIGIN}/llms-full.txt`, priority: '0.6' },
+  { loc: `${ORIGIN}/pricing.md`, priority: '0.5' },
+]
 
 for (const def of defs) {
   const canonical = `${ORIGIN}/${def.id}/`
