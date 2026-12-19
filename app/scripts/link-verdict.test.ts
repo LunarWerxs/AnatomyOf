@@ -1,7 +1,7 @@
 // classify: a probe that never got an answer is unverified, while a real answer
 // (a 404), a DNS failure or a TLS failure is an error. A timeout is not evidence
 // of a dead link.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'bun:test'
 import { classify } from './link-verdict'
 
 const url = 'https://www.gnu.org/software/bash/'

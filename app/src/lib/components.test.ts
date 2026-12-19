@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+/// <reference types="bun" />
+import { describe, expect, it } from 'bun:test'
 import AppRaw from '../App.vue?raw'
 import AnnotationCardRaw from '../components/AnnotationCard.vue?raw'
 import AppSidebarRaw from '../components/AppSidebar.vue?raw'

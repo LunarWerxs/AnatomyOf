@@ -89,10 +89,5 @@ function setVariant(value: ViewVariant) {
 </script>
 
 <template>
-  <AnatomyView
-    v-if="language"
-    :language="language"
-    :variant="variant"
-    @set-variant="setVariant"
-  />
+  <AnatomyView v-if="language" :language="language" :variant="variant" @set-variant="setVariant" />
 </template>

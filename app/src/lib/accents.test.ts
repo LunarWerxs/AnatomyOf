@@ -1,9 +1,10 @@
+/// <reference types="bun" />
 // accentStyles is the single source of literal Tailwind class strings for
 // every accent color; these tests pin the invariants a broken or incomplete
 // entry would violate (a color with the wrong color family baked into one of
 // its keys, a missing dark: variant, or a key that doesn't match its own
 // name).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'bun:test'
 import { accentStyles } from './accents'
 import type { AccentColor } from './types'
 

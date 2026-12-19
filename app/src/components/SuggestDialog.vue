@@ -126,10 +126,14 @@ function submit() {
         </form>
 
         <div v-else class="mt-5 flex flex-col items-center gap-2 py-4 text-center">
-          <span class="grid size-10 place-items-center rounded-full bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400">
+          <span
+            class="grid size-10 place-items-center rounded-full bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400"
+          >
             <Check class="size-5" />
           </span>
-          <p class="text-sm font-semibold text-zinc-800 dark:text-zinc-100">Opening your email app…</p>
+          <p class="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
+            Opening your email app…
+          </p>
           <p class="text-xs text-zinc-500 dark:text-zinc-400">Just hit send, thanks!</p>
         </div>
 

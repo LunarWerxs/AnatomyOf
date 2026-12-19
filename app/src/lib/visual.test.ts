@@ -1,8 +1,9 @@
+/// <reference types="bun" />
 // Pins the geometry formulas layoutTopology/layoutGraph/layoutTimeline compute,
 // and visualRefs' first-appearance, deduplicated ref order. Values below are
 // hand-derived from the module's own layout constants, so a wrong constant or
 // a flipped comparison in the source changes a concrete expected number here.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'bun:test'
 import { github } from '../data/github'
 import { javascript } from '../data/javascript'
 import { rust } from '../data/rust'

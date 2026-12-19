@@ -12,7 +12,9 @@ defineProps<{
   <div class="flex flex-col gap-3 bg-white p-3 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
     <!-- Header -->
     <MockupRegion id="header" :active-id="activeId" :color="colorMap.header ?? 'slate'">
-      <header class="flex items-center justify-between gap-3 rounded-md bg-zinc-900 px-4 py-3 dark:bg-zinc-950">
+      <header
+        class="flex items-center justify-between gap-3 rounded-md bg-zinc-900 px-4 py-3 dark:bg-zinc-950"
+      >
         <MockupRegion id="brand" :active-id="activeId" :color="colorMap.brand ?? 'blue'" inline>
           <span class="flex items-center gap-1.5 px-1 text-sm font-black text-white">
             <span class="grid size-5 place-items-center rounded bg-sky-500 text-[11px]">◆</span>
@@ -49,12 +51,10 @@ defineProps<{
     <!-- Body: main + sidebar -->
     <div class="grid grid-cols-[1.7fr_1fr] gap-3">
       <MockupRegion id="main" :active-id="activeId" :color="colorMap.main ?? 'teal'">
-        <main class="flex h-full flex-col gap-3 rounded-md border border-zinc-200 p-3 dark:border-zinc-700">
-          <MockupRegion
-            id="article"
-            :active-id="activeId"
-            :color="colorMap.article ?? 'purple'"
-          >
+        <main
+          class="flex h-full flex-col gap-3 rounded-md border border-zinc-200 p-3 dark:border-zinc-700"
+        >
+          <MockupRegion id="article" :active-id="activeId" :color="colorMap.article ?? 'purple'">
             <article class="rounded-md bg-zinc-50 p-3 dark:bg-zinc-800">
               <div class="mb-2 h-2.5 w-2/3 rounded bg-zinc-300 dark:bg-zinc-600" />
               <div class="space-y-1.5">
@@ -75,8 +75,14 @@ defineProps<{
       </MockupRegion>
 
       <MockupRegion id="aside" :active-id="activeId" :color="colorMap.aside ?? 'amber'">
-        <aside class="flex h-full flex-col gap-2 rounded-md border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800">
-          <div class="text-[10px] font-bold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">Related</div>
+        <aside
+          class="flex h-full flex-col gap-2 rounded-md border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800"
+        >
+          <div
+            class="text-[10px] font-bold uppercase tracking-wide text-zinc-400 dark:text-zinc-500"
+          >
+            Related
+          </div>
           <div class="h-1.5 w-full rounded bg-zinc-200 dark:bg-zinc-700" />
           <div class="h-1.5 w-5/6 rounded bg-zinc-200 dark:bg-zinc-700" />
           <div class="h-1.5 w-full rounded bg-zinc-200 dark:bg-zinc-700" />

@@ -1,6 +1,7 @@
+/// <reference types="bun" />
 // Exercises splitInline's contract: split on `backticks` first (so `*` and `**`
 // inside code remain literal), then parse **bold** and *italic* in prose.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'bun:test'
 import { splitInline } from './inline'
 
 describe('splitInline', () => {

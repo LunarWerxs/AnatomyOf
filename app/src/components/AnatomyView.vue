@@ -139,9 +139,10 @@ function setVariant(value: unknown) {
           rel="noopener noreferrer"
           class="group underline decoration-transparent decoration-4 underline-offset-8 transition-colors hover:decoration-current"
           :style="{ color: language.accentHex }"
-        >{{ language.titleWord }}<ExternalLink
-            class="mb-4 ms-1 inline size-4 opacity-0 transition-opacity group-hover:opacity-70"
-          /></a>{{ nounSuffix }}
+          >{{ language.titleWord
+          }}<ExternalLink
+            class="mb-4 ms-1 inline size-4 opacity-0 transition-opacity group-hover:opacity-70" /></a
+        >{{ nounSuffix }}
       </h1>
     </Transition>
     <div v-if="!isMockup" class="mt-4 flex justify-center md:mt-8">
@@ -269,7 +270,8 @@ function setVariant(value: unknown) {
           <code
             v-if="seg.kind === 'code'"
             class="rounded bg-black/10 px-1 py-0.5 font-mono text-[0.9em] dark:bg-white/10"
-          >{{ seg.text }}</code>
+            >{{ seg.text }}</code
+          >
           <strong v-else-if="seg.kind === 'bold'" class="font-semibold">{{ seg.text }}</strong>
           <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
           <template v-else>{{ seg.text }}</template>
@@ -279,7 +281,10 @@ function setVariant(value: unknown) {
 
     <!-- Plain text and real links under the tour: what the site is, and crawlable routes to
          more tours. Static, so it hydrates as written. -->
-    <section id="about" class="mx-auto mt-6 max-w-3xl text-center text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+    <section
+      id="about"
+      class="mx-auto mt-6 max-w-3xl text-center text-xs leading-relaxed text-zinc-500 dark:text-zinc-400"
+    >
       <h2 class="font-semibold">About AnatomyOf</h2>
       <p class="mt-1">
         AnatomyOf is a free, MIT-licensed set of interactive, annotated tours of source files, one

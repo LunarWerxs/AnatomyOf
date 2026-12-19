@@ -300,17 +300,11 @@ function onLineClick(line: number) {
             :key="current.lineKeys[index]"
             :data-code-line="index + 1"
             class="flex h-6 items-center border-s-2 pe-4 transition-colors duration-75"
-            :class="[
-              lineClasses(index + 1),
-              lineAnnotation.has(index + 1) ? 'cursor-pointer' : '',
-            ]"
+            :class="[lineClasses(index + 1), lineAnnotation.has(index + 1) ? 'cursor-pointer' : '']"
             @mouseenter="emit('hoverLine', lineAnnotation.get(index + 1)?.id ?? null)"
             @click="onLineClick(index + 1)"
           >
-            <span
-              class="w-9 shrink-0 select-none pe-3 text-end text-[11px]"
-              :class="chrome.gutter"
-            >
+            <span class="w-9 shrink-0 select-none pe-3 text-end text-[11px]" :class="chrome.gutter">
               {{ index + 1 }}
             </span>
             <span class="me-2 flex w-1.5 shrink-0 justify-center">

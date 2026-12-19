@@ -42,7 +42,8 @@ const bodySegments = computed(() => splitInline(props.annotation.body))
         <code
           v-if="seg.kind === 'code'"
           class="rounded bg-black/10 px-1 py-0.5 font-mono text-[0.9em] font-semibold normal-case dark:bg-white/10"
-        >{{ seg.text }}</code>
+          >{{ seg.text }}</code
+        >
         <strong v-else-if="seg.kind === 'bold'">{{ seg.text }}</strong>
         <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
         <template v-else>{{ seg.text }}</template>
@@ -54,7 +55,8 @@ const bodySegments = computed(() => splitInline(props.annotation.body))
         <code
           v-if="seg.kind === 'code'"
           class="rounded bg-black/10 px-1 py-0.5 font-mono text-[0.9em] dark:bg-white/10"
-        >{{ seg.text }}</code>
+          >{{ seg.text }}</code
+        >
         <strong v-else-if="seg.kind === 'bold'" class="font-semibold">{{ seg.text }}</strong>
         <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
         <template v-else>{{ seg.text }}</template>

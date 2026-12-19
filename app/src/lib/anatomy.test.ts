@@ -1,9 +1,10 @@
+/// <reference types="bun" />
 // Exercises the three anatomy builders against the invariants their own
 // comments document: line ranges are derived (never hand-counted), touching
 // ranges merge, an annotation nothing references is dropped, results are
 // ordered by first appearance, and column balancing keeps one side from
 // swallowing more than its fair (rounded-up) half.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'bun:test'
 import { buildAnatomy, buildMockupAnatomy, buildVisualAnatomy } from './anatomy'
 import type { AnnotationDef, ExampleSegment, LanguageDef, TopologyPanel } from './types'
 

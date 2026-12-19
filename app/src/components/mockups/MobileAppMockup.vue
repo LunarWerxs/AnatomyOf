@@ -15,7 +15,11 @@ defineProps<{
   >
     <div class="flex h-full flex-col text-zinc-800 dark:text-zinc-100">
       <!-- Status bar -->
-      <MockupRegion id="status-bar" :active-id="activeId" :color="colorMap['status-bar'] ?? 'slate'">
+      <MockupRegion
+        id="status-bar"
+        :active-id="activeId"
+        :color="colorMap['status-bar'] ?? 'slate'"
+      >
         <div
           class="flex h-7 items-center justify-between px-5 pt-1 text-[11px] font-semibold text-zinc-900 dark:text-zinc-100"
         >
@@ -37,7 +41,10 @@ defineProps<{
           </span>
           <span class="flex items-center gap-3 text-zinc-500 dark:text-zinc-400">
             <span>⌕</span>
-            <span class="grid size-6 place-items-center rounded-full bg-zinc-200 text-[10px] dark:bg-zinc-700">JD</span>
+            <span
+              class="grid size-6 place-items-center rounded-full bg-zinc-200 text-[10px] dark:bg-zinc-700"
+              >JD</span
+            >
           </span>
         </header>
       </MockupRegion>
@@ -60,7 +67,10 @@ defineProps<{
             <div
               class="flex gap-3 rounded-xl border border-zinc-200 bg-white p-3 shadow-sm dark:border-zinc-700 dark:bg-zinc-800"
             >
-              <span class="grid size-8 shrink-0 place-items-center rounded-full bg-sky-500 text-xs font-bold text-white">A</span>
+              <span
+                class="grid size-8 shrink-0 place-items-center rounded-full bg-sky-500 text-xs font-bold text-white"
+                >A</span
+              >
               <div class="min-w-0 flex-1">
                 <div class="mb-1 h-2 w-1/2 rounded bg-zinc-300 dark:bg-zinc-600" />
                 <div class="h-1.5 w-4/5 rounded bg-zinc-200 dark:bg-zinc-700" />
@@ -96,7 +106,9 @@ defineProps<{
       <!-- Floating action button -->
       <div class="absolute bottom-42 right-4">
         <MockupRegion id="fab" :active-id="activeId" :color="colorMap.fab ?? 'green'">
-          <div class="grid size-12 place-items-center rounded-2xl bg-sky-600 text-2xl text-white shadow-lg">
+          <div
+            class="grid size-12 place-items-center rounded-2xl bg-sky-600 text-2xl text-white shadow-lg"
+          >
             ✎
           </div>
         </MockupRegion>
@@ -104,16 +116,24 @@ defineProps<{
 
       <!-- Bottom sheet -->
       <div class="absolute inset-x-0 bottom-14">
-        <MockupRegion id="bottom-sheet" :active-id="activeId" :color="colorMap['bottom-sheet'] ?? 'amber'">
+        <MockupRegion
+          id="bottom-sheet"
+          :active-id="activeId"
+          :color="colorMap['bottom-sheet'] ?? 'amber'"
+        >
           <div
             class="rounded-t-2xl border-t border-zinc-200 bg-white p-3 shadow-[0_-8px_24px_rgba(0,0,0,0.12)] dark:border-zinc-700 dark:bg-zinc-800"
           >
             <div class="mx-auto mb-2 h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-600" />
             <div class="mb-2 text-xs font-bold text-zinc-900 dark:text-zinc-50">Move to…</div>
-            <div class="flex items-center justify-between py-1 text-xs text-zinc-600 dark:text-zinc-300">
+            <div
+              class="flex items-center justify-between py-1 text-xs text-zinc-600 dark:text-zinc-300"
+            >
               <span>📁 Work</span><span>›</span>
             </div>
-            <div class="flex items-center justify-between py-1 text-xs text-zinc-600 dark:text-zinc-300">
+            <div
+              class="flex items-center justify-between py-1 text-xs text-zinc-600 dark:text-zinc-300"
+            >
               <span>📁 Personal</span><span>›</span>
             </div>
           </div>
@@ -122,7 +142,11 @@ defineProps<{
 
       <!-- Bottom navigation -->
       <div class="absolute inset-x-0 bottom-0">
-        <MockupRegion id="bottom-nav" :active-id="activeId" :color="colorMap['bottom-nav'] ?? 'rose'">
+        <MockupRegion
+          id="bottom-nav"
+          :active-id="activeId"
+          :color="colorMap['bottom-nav'] ?? 'rose'"
+        >
           <nav
             class="flex items-center justify-around border-t border-zinc-200 bg-white py-2 text-[10px] dark:border-zinc-800 dark:bg-zinc-900"
           >

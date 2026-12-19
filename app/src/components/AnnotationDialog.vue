@@ -59,7 +59,8 @@ function formatRange([start, end]: [number, number]): string {
                 <code
                   v-if="seg.kind === 'code'"
                   class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[0.9em] font-semibold normal-case dark:bg-zinc-800"
-                >{{ seg.text }}</code>
+                  >{{ seg.text }}</code
+                >
                 <strong v-else-if="seg.kind === 'bold'">{{ seg.text }}</strong>
                 <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
                 <template v-else>{{ seg.text }}</template>
@@ -100,7 +101,9 @@ function formatRange([start, end]: [number, number]): string {
           </a>
 
           <div v-if="annotation.ranges.length" class="mt-5 flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+            <span
+              class="text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
+            >
               In this example:
             </span>
             <span

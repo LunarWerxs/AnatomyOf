@@ -1,10 +1,11 @@
+/// <reference types="bun" />
 // getHighlighter/warmHighlighter wrap real Shiki (already a project dependency,
 // resolved from node_modules with no network call) with this module's own
 // contract: reject with a named error for a grammar/theme nobody registered,
 // and never let a rejection escape warmHighlighter. The static tables
 // (CODE_THEMES, CODE_THEME_CHROME) are checked directly since they are the
 // part every component actually imports.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'bun:test'
 import {
   CODE_THEME,
   CODE_THEME_CHROME,

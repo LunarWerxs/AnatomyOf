@@ -1,8 +1,8 @@
 name: CI
 
 # Gate every push and PR on the same checks a contributor is expected to run
-# locally before opening one: bun run check (Biome plus the grammar/example
-# content-integrity scripts) and bun run test (vitest over app/src/lib).
+# locally before opening one: bun run check (Bun lint/fmt plus the grammar/example
+# content-integrity scripts) and bun run test (bun test over app/src/lib and app/scripts).
 #
 # working-directory is stated on every step rather than in a job-level
 # `defaults:` block, so each step says where it runs. `check` and `test` are
@@ -34,7 +34,7 @@ jobs:
         working-directory: app
         run: bun install --frozen-lockfile
 
-      - name: Check (biome, grammars, examples)
+      - name: Check (lint, format, grammars, examples)
         working-directory: app
         run: bun run check
 

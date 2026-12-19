@@ -116,7 +116,9 @@ const on = (ref: string) => props.activeId === ref
         :fill="on(node.ref) ? 'currentColor' : undefined"
         :fill-opacity="on(node.ref) ? 0.15 : undefined"
         :class="[
-          on(node.ref) ? 'stroke-current' : 'fill-white stroke-zinc-300 dark:fill-zinc-900 dark:stroke-zinc-700',
+          on(node.ref)
+            ? 'stroke-current'
+            : 'fill-white stroke-zinc-300 dark:fill-zinc-900 dark:stroke-zinc-700',
         ]"
         :stroke-width="on(node.ref) ? 2.5 : 1.5"
         class="transition-[stroke-width] duration-150"

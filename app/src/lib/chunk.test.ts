@@ -1,7 +1,8 @@
+/// <reference types="bun" />
 // importChunk: retries a failing loader with exponential backoff before
 // giving up. cacheUnlessRejected: memoizes by key but must never memoize a
 // rejection, so a failed chunk gets a fresh attempt next time it's asked for.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test'
 import { cacheUnlessRejected, importChunk } from './chunk'
 
 describe('importChunk', () => {

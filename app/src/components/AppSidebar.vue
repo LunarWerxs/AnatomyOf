@@ -126,7 +126,9 @@ function toggleTheme() {
     <div class="flex items-center gap-2.5 px-4 pb-3.5 pt-2">
       <BrandMark class="size-5 shrink-0 text-zinc-900 dark:text-zinc-100" />
       <div class="min-w-0">
-        <div class="truncate text-sm font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
+        <div
+          class="truncate text-sm font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100"
+        >
           AnatomyOf
         </div>
         <div class="text-[11px] text-zinc-600 dark:text-zinc-400">interactive edition</div>
@@ -302,7 +304,10 @@ function toggleTheme() {
         </li>
       </ul>
 
-      <p v-if="noMatches" class="px-3 py-6 text-center text-[13px] text-zinc-600 dark:text-zinc-400">
+      <p
+        v-if="noMatches"
+        class="px-3 py-6 text-center text-[13px] text-zinc-600 dark:text-zinc-400"
+      >
         No matches for “{{ query }}”.
       </p>
     </div>
@@ -314,9 +319,7 @@ function toggleTheme() {
       rel="noopener noreferrer"
       title="LunarWerx Studios, Digital Dreams & AI Solutions"
       class="group flex items-center gap-2 border-t px-4 py-2.5 transition-colors duration-300 hover:bg-zinc-50 dark:hover:bg-zinc-900"
-      :class="
-        scrollAtBottom ? 'border-transparent' : 'border-zinc-200 dark:border-zinc-800'
-      "
+      :class="scrollAtBottom ? 'border-transparent' : 'border-zinc-200 dark:border-zinc-800'"
     >
       <img src="/lunarwerx.webp" alt="LunarWerx" class="size-4 shrink-0 rounded" />
       <span class="text-[11px] leading-tight">

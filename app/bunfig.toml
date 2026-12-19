@@ -6,3 +6,44 @@
 # and put it back before committing. Odin's bumper bumps under this same cooldown.
 [install]
 minimumReleaseAge = 259200
+
+[lint]
+ignorePatterns = [
+  "node_modules/**",
+  "dist/**",
+  "dist-ssr/**",
+  "src/style.css",
+  "**/*.generated.ts",
+  "src/data/tokens.generated/**",
+]
+
+[[lint.overrides]]
+files = ["**/*.vue"]
+[lint.overrides.rules]
+"@typescript-eslint/no-unused-vars" = "off"
+
+[[lint.overrides]]
+files = ["src/data/**"]
+[lint.overrides.rules]
+"no-template-curly-in-string" = "off"
+
+[fmt]
+useTabs = false
+tabWidth = 2
+printWidth = 100
+singleQuote = true
+semi = false
+ignorePatterns = [
+  "node_modules/**",
+  "dist/**",
+  "dist-ssr/**",
+  "src/style.css",
+  "**/*.generated.ts",
+  "src/data/tokens.generated/**",
+  "**/*.md",
+  "**/*.css",
+  "**/*.html",
+  "**/*.svg",
+  "public/**",
+  "bun.lock",
+]

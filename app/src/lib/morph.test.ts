@@ -1,6 +1,7 @@
+/// <reference types="bun" />
 // Pins the line matching behind the minimal <-> verbose morph: shared lines keep their identity
 // (even when a block moved or was re-indented), only the rest is new, and blank rows never pair.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'bun:test'
 import { carryLineKeys, matchLineRuns } from './morph'
 
 describe('matchLineRuns', () => {
