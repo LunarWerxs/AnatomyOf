@@ -182,6 +182,8 @@ function jsonLdFor(def: LanguageDef, url: string): string {
         headline: headline(def),
         description: describe(def),
         url,
+        datePublished: '2026-08-23',
+        dateModified: LASTMOD,
         inLanguage: 'en',
         // The tours are written by the studio, not user-submitted, and an
         // answer engine weighs a named publisher.
@@ -198,7 +200,7 @@ function jsonLdFor(def: LanguageDef, url: string): string {
         legalName: 'LunarWerx LLC',
         url: 'https://lunarwerx.com/',
         logo: 'https://lunarwerx.com/logowhite.webp',
-        sameAs: ['https://github.com/LunarWerxs'],
+        sameAs: ['https://github.com/LunarWerxs', 'https://lunarwerx.com/'],
       },
       {
         '@type': 'BreadcrumbList',
@@ -332,6 +334,7 @@ writeFileSync(join(DIST, 'index.html'), withRootCounts(withApp(shell, await rend
 let pages = 0
 const urls: Array<{ loc: string; priority: string }> = [
   { loc: `${ORIGIN}/`, priority: '1.0' },
+  { loc: `${ORIGIN}/index.md`, priority: '0.6' },
   { loc: `${ORIGIN}/llms.txt`, priority: '0.6' },
   { loc: `${ORIGIN}/llms-full.txt`, priority: '0.6' },
   { loc: `${ORIGIN}/pricing.md`, priority: '0.5' },

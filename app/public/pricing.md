@@ -1,6 +1,6 @@
 # AnatomyOf: pricing
 
-Last updated: 2026-08-23
+Last updated: 2026-12-19
 
 ## Summary
 

@@ -1,56 +1,35 @@
 # AnatomyOf - https://anatomyof.lunarwerx.com/
 
-# Answer / search assistants (cite us, drive traffic).
-# Named one by one rather than left to the wildcard: a citation is a reader,
-# and an engine that has to infer its permission from * is one managed rule
-# away from being told otherwise.
+# Answer / search engines and user-triggered assistants.
+User-agent: Googlebot
+User-agent: Bingbot
 User-agent: OAI-SearchBot
-Allow: /
 User-agent: ChatGPT-User
-Allow: /
 User-agent: Claude-SearchBot
-Allow: /
 User-agent: Claude-User
-Allow: /
 User-agent: PerplexityBot
-Allow: /
 User-agent: Perplexity-User
-Allow: /
+User-agent: Applebot
+User-agent: Google-Extended
+User-agent: Amazonbot
 User-agent: MistralAI-User
-Allow: /
 User-agent: DuckAssistBot
-Allow: /
 User-agent: Google-CloudVertexBot
 Allow: /
 
-# Training crawlers: allowed on purpose. These are free, open products.
+# Training crawlers: allowed on purpose. AnatomyOf is free and open source.
 User-agent: GPTBot
-Allow: /
 User-agent: ClaudeBot
-Allow: /
 User-agent: anthropic-ai
-Allow: /
 User-agent: CCBot
-Allow: /
-User-agent: Google-Extended
-Allow: /
-User-agent: Amazonbot
-Allow: /
 User-agent: Applebot-Extended
-Allow: /
-User-agent: meta-externalagent
-Allow: /
+User-agent: Meta-ExternalAgent
 User-agent: Bytespider
-Allow: /
-
-# Web indexers that answer engines retrieve from. Same access as the
-# wildcard group below, stated explicitly so it does not depend on a
-# fall-through.
-User-agent: Bingbot
 Allow: /
 
 # Everyone else.
 User-agent: *
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
 Allow: /
 
 Sitemap: https://anatomyof.lunarwerx.com/sitemap.xml

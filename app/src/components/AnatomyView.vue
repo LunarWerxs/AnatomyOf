@@ -292,14 +292,74 @@ function setVariant(value: unknown) {
         they describe, for developers meeting a new language or refreshing a familiar one. Concept
         tours apply the same idea to a website, a settings screen, an email and a CI pipeline.
       </p>
-      <p class="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 underline">
+      <blockquote
+        class="mt-4 rounded-lg border border-zinc-200 bg-white/70 px-4 py-3 text-left text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300"
+      >
+        <p>
+          "Syntax documentation tells you what a keyword means in isolation. AnatomyOf wires every
+          callout directly to the lines of a working file so you can see how imports, types, and
+          control flow fit together."
+        </p>
+        <footer class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+          <cite class="font-medium not-italic">LunarWerx engineering note</cite>
+        </footer>
+      </blockquote>
+      <div class="mt-4 overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <table class="w-full border-collapse text-left text-xs">
+          <thead class="bg-zinc-100/80 text-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300">
+            <tr>
+              <th scope="col" class="px-3 py-2 font-semibold">Tool</th>
+              <th scope="col" class="px-3 py-2 font-semibold">Primary format</th>
+              <th scope="col" class="px-3 py-2 font-semibold">Interactive callouts</th>
+              <th scope="col" class="px-3 py-2 font-semibold">Account</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-200 dark:divide-zinc-800">
+            <tr>
+              <th scope="row" class="px-3 py-2 font-semibold text-zinc-800 dark:text-zinc-100">
+                AnatomyOf
+              </th>
+              <td class="px-3 py-2">Guided visual code tour</td>
+              <td class="px-3 py-2">Yes, hover-to-trace and modal writeups</td>
+              <td class="px-3 py-2">No</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-3 py-2 font-medium text-zinc-700 dark:text-zinc-200">
+                Learn X in Y Minutes
+              </th>
+              <td class="px-3 py-2">Scrollable commented file</td>
+              <td class="px-3 py-2">No</td>
+              <td class="px-3 py-2">No</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-3 py-2 font-medium text-zinc-700 dark:text-zinc-200">
+                Rosetta Code
+              </th>
+              <td class="px-3 py-2">Cross-language task snippets</td>
+              <td class="px-3 py-2">No</td>
+              <td class="px-3 py-2">No</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-3 py-2 font-medium text-zinc-700 dark:text-zinc-200">
+                Local IDE
+              </th>
+              <td class="px-3 py-2">Editor for your own codebase</td>
+              <td class="px-3 py-2">Syntax and definitions, not tours</td>
+              <td class="px-3 py-2">No</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 underline">
         <a href="/python/">Python</a>
         <a href="/javascript/">JavaScript</a>
         <a href="/typescript/">TypeScript</a>
         <a href="/rust/">Rust</a>
         <a href="/#about">About</a>
         <a href="/contact.html">Contact</a>
+        <a href="/index.md">Markdown</a>
       </p>
+      <p class="mt-2">Last updated: <time datetime="2026-12-19">2026-12-19</time></p>
     </section>
 
     <AnnotationDialog

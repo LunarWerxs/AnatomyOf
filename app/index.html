@@ -29,6 +29,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AnatomyOf" />
     <link rel="canonical" href="https://anatomyof.lunarwerx.com/" />
+    <link rel="alternate" type="text/markdown" href="https://anatomyof.lunarwerx.com/index.md" />
     <meta property="og:url" content="https://anatomyof.lunarwerx.com/" />
     <meta property="og:title" content="AnatomyOf" />
     <meta
@@ -97,9 +98,16 @@
         "@graph": [
           {
             "@type": "WebApplication",
-            "sameAs": ["https://github.com/LunarWerxs/AnatomyOf", "https://github.com/AnatomyOf"],
+            "sameAs": [
+              "https://github.com/LunarWerxs/AnatomyOf",
+              "https://github.com/AnatomyOf",
+              "https://github.com/LunarWerxs",
+              "https://lunarwerx.com/"
+            ],
             "@id": "https://anatomyof.lunarwerx.com/#app",
             "name": "AnatomyOf",
+            "datePublished": "2026-08-23",
+            "dateModified": "2026-12-19",
             "description": "An interactive, annotated tour of what's inside a source file, one language at a time. Hover a callout to trace it into the code; click it for an in-depth writeup. Every language ships a minimal and a verbose example, with color-coded, clickable callouts that explain imports, classes, and control flow, plus Shiki syntax highlighting, light/dark themes, and shareable deep-linked URLs. Beyond real languages, concept pages dissect the structural anatomy of a website, a settings screen, a mobile app, a dashboard, an email, a CI pipeline, and a GitHub contribution.",
             "url": "https://anatomyof.lunarwerx.com/",
             "applicationCategory": "DeveloperApplication",
@@ -132,13 +140,14 @@
             "legalName": "LunarWerx LLC",
             "url": "https://lunarwerx.com/",
             "logo": "https://lunarwerx.com/logowhite.webp",
-            "sameAs": ["https://github.com/LunarWerxs"]
+            "sameAs": ["https://github.com/LunarWerxs", "https://lunarwerx.com/"]
           },
           {
             "@type": "WebSite",
             "@id": "https://anatomyof.lunarwerx.com/#site",
             "name": "AnatomyOf",
             "url": "https://anatomyof.lunarwerx.com/",
+            "dateModified": "2026-12-19",
             "publisher": { "@id": "https://lunarwerx.com/#org" }
           },
           {
@@ -263,6 +272,14 @@
             <li>Syntax highlighting by Shiki, the same engine VS Code uses</li>
             <li>Free and open source under the MIT License</li>
           </ul>
+          <blockquote>
+            <p>
+              "Syntax documentation tells you what a keyword means in isolation. AnatomyOf wires
+              every callout directly to the lines of a working file so you can see how imports,
+              types, and control flow fit together."
+            </p>
+            <footer><cite>LunarWerx engineering note</cite></footer>
+          </blockquote>
         </section>
 
         <section aria-labelledby="faq-heading">
@@ -338,38 +355,53 @@
 
         <section aria-labelledby="compare-heading">
           <h2 id="compare-heading">How AnatomyOf compares</h2>
-
-          <h3>AnatomyOf vs. Learn X in Y Minutes</h3>
-          <p>
-            Learn X in Y Minutes is a single scrollable, commented example file per
-            language, a fast plain-text reference. AnatomyOf instead breaks one example
-            into color-coded, clickable callouts with a hover-to-trace card and a full
-            deep-dive modal per concept, plus an optional visual-diagram tab for entries
-            that define one.
-          </p>
-
-          <h3>AnatomyOf vs. Rosetta Code</h3>
-          <p>
-            Rosetta Code shows the same programming task solved across many languages,
-            useful for comparing idioms side by side. AnatomyOf instead picks one
-            representative file per language and annotates its internal structure,
-            imports, class definitions, control flow, rather than comparing how different
-            languages solve the same task.
-          </p>
-
-          <h3>AnatomyOf vs. an IDE or reading the source directly</h3>
-          <p>
-            An IDE gives you real syntax highlighting and jump-to-definition inside your
-            own codebase. AnatomyOf isn't an editor: it's a guided tour of one example file
-            for a language you don't have installed or don't know yet, with callouts
-            explaining what each part does and why.
-          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Tool</th>
+                <th>Primary format</th>
+                <th>Interactive line callouts</th>
+                <th>Scope</th>
+                <th>Account required</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AnatomyOf</td>
+                <td>Guided visual code tour</td>
+                <td>Yes, hover-to-trace and modal writeups</td>
+                <td>48 languages and 7 concept tours</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Learn X in Y Minutes</td>
+                <td>Scrollable commented file</td>
+                <td>No</td>
+                <td>Many languages, plain text</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Rosetta Code</td>
+                <td>Cross-language task snippets</td>
+                <td>No</td>
+                <td>Same task across languages</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Local IDE</td>
+                <td>Code editor for your own repo</td>
+                <td>Syntax and definitions, not tours</td>
+                <td>Installed toolchains and local files</td>
+                <td>No</td>
+              </tr>
+            </tbody>
+          </table>
         </section>
 
         <p>This page requires JavaScript to run the interactive tour. Enable JavaScript to use AnatomyOf.</p>
       </main>
       <footer>
-        <p>Last updated: 2026-08-23</p>
+        <p>Last updated: <time datetime="2026-12-19">2026-12-19</time></p>
         <p>
           Source code:
           <a href="https://github.com/LunarWerxs/AnatomyOf">github.com/LunarWerxs/AnatomyOf</a>

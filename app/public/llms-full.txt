@@ -1,6 +1,6 @@
 # AnatomyOf: full brief for AI agents and answer engines
 
-Last updated: 2026-08-23
+Last updated: 2026-12-19
 Canonical URL: https://anatomyof.lunarwerx.com/
 Source code: https://github.com/LunarWerxs/AnatomyOf
 License: MIT (free and open source)
@@ -135,6 +135,7 @@ A: No. No sign-up, no login. Opening the site is the entire setup.
 ## Links
 
 - Home: https://anatomyof.lunarwerx.com/
+- Markdown twin: https://anatomyof.lunarwerx.com/index.md
 - Source code: https://github.com/LunarWerxs/AnatomyOf
 - License: https://github.com/LunarWerxs/AnatomyOf/blob/main/LICENSE
 - llms.txt: https://anatomyof.lunarwerx.com/llms.txt

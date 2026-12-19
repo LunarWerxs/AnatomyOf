@@ -35,5 +35,7 @@ Yes. The layout is fully mobile-responsive, and the callouts adapt to touch: tap
 
 ## Links
 - Home: https://anatomyof.lunarwerx.com/
+- Markdown twin: https://anatomyof.lunarwerx.com/index.md
 - Source code: https://github.com/LunarWerxs/AnatomyOf
 - License: https://github.com/LunarWerxs/AnatomyOf/blob/main/LICENSE
+- LunarWerx: https://lunarwerx.com/
