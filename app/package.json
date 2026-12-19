@@ -7,7 +7,7 @@
     "dev": "vite",
     "gen:catalog": "bun run scripts/gen-catalog.ts",
     "gen:tokens": "bun run scripts/gen-tokens.ts",
-    "build": "bun run scripts/gen-catalog.ts && bun run scripts/check-grammars.ts && bun run scripts/gen-tokens.ts && vue-tsc -b && vite build && vite build --ssr src/entry-server.ts --outDir dist-ssr && bun run scripts/prerender.ts",
+    "build": "bun run scripts/gen-catalog.ts && bun run scripts/check-grammars.ts && bun run scripts/gen-tokens.ts && tsc -b --runExternalCode && vite build && vite build --ssr src/entry-server.ts --outDir dist-ssr && bun run scripts/prerender.ts",
     "preview": "vite preview",
     "check": "bun run check:lint && bun run check:grammars && bun run check:examples",
     "check:lint": "bun lint --no-script && bun fmt --no-script --check",
@@ -33,10 +33,10 @@
     "@types/bun": "1.5.0",
     "@types/node": "^26.6.5",
     "@vitejs/plugin-vue": "^6.0.10",
+    "@vue/content-mapper": "4.0.0-alpha.14",
     "@vue/tsconfig": "^0.9.1",
     "tailwindcss": "^4.3.3",
-    "typescript": "~6.0.3",
-    "vite": "^8.3.4",
-    "vue-tsc": "^3.3.13"
+    "typescript": "^7.1.2",
+    "vite": "^8.3.4"
   }
 }
