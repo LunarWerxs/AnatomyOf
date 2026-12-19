@@ -54,7 +54,7 @@ contribution: the same idea, applied to things that aren't code.
 
 ## 🛠️ Built with
 
-**Bun** · **Vite** · **Vue 3** · **TypeScript** · **Tailwind CSS 4** · **Reka UI** · **Shiki** · **Biome**
+**Bun** · **Vite** · **Vue 3** · **TypeScript** · **Tailwind CSS 4** · **Reka UI** · **Shiki**
 
 ## 🧑💻 Quick start / Develop
 
@@ -63,7 +63,7 @@ cd app
 bun install
 bun run dev      # http://localhost:5173
 bun run build    # type-check + production build
-bun run check    # biome lint/format + grammar/example checks
+bun run check    # bun lint/fmt + grammar/example checks
 ```
 
 The live site is built and deployed by GitHub Actions in the companion

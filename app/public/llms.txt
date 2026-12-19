@@ -12,7 +12,7 @@ AnatomyOf opens an example source file in a code window with color-coded callout
 - Sidebar ranked by real-world popularity (TIOBE Index), toggleable to A-Z, with instant search.
 - Syntax highlighting by Shiki, the same engine VS Code uses.
 - Deep-linkable URLs for every language and variant.
-- Built with Bun, Vite, Vue 3, TypeScript, Tailwind CSS 4, Reka UI, Shiki, and Biome.
+- Built with Bun, Vite, Vue 3, TypeScript, Tailwind CSS 4, Reka UI, and Shiki.
 - Free and open source under the MIT License.
 - Privacy: cookieless; sends one anonymous visit ping per session to `studio.connectionsapi.com` and loads the ARGUS analytics pixel from `analytics.connectionsapi.com`, honoring Do Not Track and Global Privacy Control.
 

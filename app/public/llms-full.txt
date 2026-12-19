@@ -63,7 +63,7 @@ hosted version at https://anatomyof.lunarwerx.com/. To run the source locally:
     bun run dev      # http://localhost:5173
     bun run build     # type-check + production build
 
-Built with Bun, Vite, Vue 3, TypeScript, Tailwind CSS 4, Reka UI, Shiki, and Biome.
+Built with Bun, Vite, Vue 3, TypeScript, Tailwind CSS 4, Reka UI, and Shiki.
 
 ## Pricing
 

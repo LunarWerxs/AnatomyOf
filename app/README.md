@@ -7,5 +7,5 @@ for what the project is, the stack, how to run it, and how to add a language.
 bun install
 bun run dev      # http://localhost:5173
 bun run build    # type-check + production build
-bun run check    # biome lint/format + grammar/example checks
+bun run check    # bun lint/fmt + grammar/example checks
 ```
