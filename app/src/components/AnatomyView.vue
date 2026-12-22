@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ExternalLink } from 'lucide-vue-next'
+import { ChevronDown, ExternalLink } from 'lucide-vue-next'
 import { ToggleGroupItem, ToggleGroupRoot } from 'reka-ui'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { buildAnatomy, buildMockupAnatomy, buildVisualAnatomy } from '../lib/anatomy'
@@ -281,12 +281,20 @@ function setVariant(value: unknown) {
 
     <!-- Plain text and real links under the tour: what the site is, and crawlable routes to
          more tours. Static, so it hydrates as written. -->
-    <section
+    <details
       id="about"
-      class="mx-auto mt-6 max-w-3xl text-center text-xs leading-relaxed text-zinc-500 dark:text-zinc-400"
+      class="group mx-auto mt-10 max-w-3xl text-center text-xs leading-relaxed text-zinc-500 dark:text-zinc-400"
     >
-      <h2 class="font-semibold">About AnatomyOf</h2>
-      <p class="mt-1">
+      <summary
+        class="mx-auto flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md px-3 py-2 transition-colors hover:text-zinc-800 dark:hover:text-zinc-100 [&::-webkit-details-marker]:hidden"
+      >
+        <h2 class="font-medium">About AnatomyOf</h2>
+        <ChevronDown
+          class="size-3.5 transition-transform group-open:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      <p class="mt-3">
         AnatomyOf is a free, MIT-licensed set of interactive, annotated tours of source files, one
         language at a time, built by LunarWerx. Color-coded callouts are wired to the exact lines
         they describe, for developers meeting a new language or refreshing a familiar one. Concept
@@ -355,12 +363,11 @@ function setVariant(value: unknown) {
         <a href="/javascript/">JavaScript</a>
         <a href="/typescript/">TypeScript</a>
         <a href="/rust/">Rust</a>
-        <a href="/#about">About</a>
         <a href="/contact.html">Contact</a>
         <a href="/index.md">Markdown</a>
       </p>
-      <p class="mt-2">Last updated: <time datetime="2026-12-19">2026-12-19</time></p>
-    </section>
+      <p class="mt-2">Last updated: <time datetime="2026-12-22">2026-12-22</time></p>
+    </details>
 
     <AnnotationDialog
       :annotation="dialogAnnotation"

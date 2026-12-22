@@ -50,12 +50,12 @@ export function useSmoothScroll(
     })
 
     const raf = (time: number) => {
-      rafId = 0
       if (disposed || !lenis) return
+      // rafId stays set while Lenis runs: it emits 'scroll' from inside raf(), and clearing the id
+      // first let startRaf queue a second frame. Every frame then queued two more, which doubled
+      // the work until the tab died.
       lenis.raf(time)
-      if (lenis.isScrolling === 'smooth' && !lenis.isStopped) {
-        rafId = requestAnimationFrame(raf)
-      }
+      rafId = lenis.isScrolling === 'smooth' && !lenis.isStopped ? requestAnimationFrame(raf) : 0
     }
 
     const startRaf = () => {
