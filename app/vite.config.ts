@@ -3,7 +3,16 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  plugins: [vue(), tailwindcss()],
+  plugins: [
+    vue({
+      template: {
+        compilerOptions: {
+          isCustomElement: (tag) => tag.startsWith('lunarwerx-'),
+        },
+      },
+    }),
+    tailwindcss(),
+  ],
   build: {
     // @vueuse/core ships /* #__PURE__ */ comments in positions rolldown can't bind to a call
     // expression (e.g. before an object literal); it flags them as INVALID_ANNOTATION even

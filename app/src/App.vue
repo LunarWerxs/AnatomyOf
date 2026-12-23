@@ -136,11 +136,17 @@ watch(
         >
           <Github class="size-5" />
         </a>
+        <span
+          class="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-zinc-200 bg-white/70 px-1 text-zinc-700 shadow-sm backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-200"
+        >
+          <lunarwerx-apps current="anatomyof" />
+          <lunarwerx-signin />
+        </span>
       </div>
 
       <!-- Mobile top bar -->
       <div
-        class="flex shrink-0 items-center gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 md:hidden dark:border-zinc-800 dark:bg-zinc-950"
+        class="flex shrink-0 items-center gap-1.5 border-b border-zinc-200 bg-zinc-50 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5 md:hidden dark:border-zinc-800 dark:bg-zinc-950"
       >
         <!-- The sidebar carries the same link, but it is a drawer here, so a
              phone would have no visible way back to the studio without this. -->
@@ -155,7 +161,7 @@ watch(
         <button
           ref="menuButtonEl"
           type="button"
-          class="cursor-pointer rounded-md p-1.5 text-zinc-600 transition-colors hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          class="shrink-0 cursor-pointer rounded-md p-1.5 text-zinc-600 transition-colors hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800"
           aria-label="Open menu"
           :aria-expanded="sidebarOpen"
           @click="openSidebar"
@@ -163,27 +169,36 @@ watch(
           <Menu class="size-5" />
         </button>
         <BrandMark class="size-5 shrink-0 text-zinc-900 dark:text-zinc-100" />
-        <span class="truncate text-sm font-extrabold tracking-tight">AnatomyOf</span>
-        <a
-          :href="discordUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Join the LunarWerx Discord"
-          title="Join the LunarWerx Discord"
-          class="ms-auto shrink-0 cursor-pointer rounded-md p-1.5 text-zinc-600 transition-colors hover:bg-zinc-200 hover:text-[#5865f2] dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-[#7d88ff]"
-        >
-          <DiscordMark class="size-5" />
-        </a>
-        <a
-          :href="repoUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="View source on GitHub"
-          title="View source on GitHub"
-          class="shrink-0 cursor-pointer rounded-md p-1.5 text-zinc-600 transition-colors hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800"
-        >
-          <Github class="size-5" />
-        </a>
+        <span class="min-w-0 truncate text-sm font-extrabold tracking-tight">AnatomyOf</span>
+        <span class="ms-auto flex shrink-0 items-center gap-1">
+          <a
+            :href="discordUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Join the LunarWerx Discord"
+            title="Join the LunarWerx Discord"
+            class="hidden shrink-0 cursor-pointer rounded-md p-1.5 text-zinc-600 transition-colors hover:bg-zinc-200 hover:text-[#5865f2] min-[460px]:inline-flex dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-[#7d88ff]"
+          >
+            <DiscordMark class="size-5" />
+          </a>
+          <a
+            :href="repoUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View source on GitHub"
+            title="View source on GitHub"
+            class="hidden shrink-0 cursor-pointer rounded-md p-1.5 text-zinc-600 transition-colors hover:bg-zinc-200 min-[460px]:inline-flex dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            <Github class="size-5" />
+          </a>
+          <span
+            style="display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0"
+            class="text-zinc-700 dark:text-zinc-200"
+          >
+            <lunarwerx-apps current="anatomyof" />
+            <lunarwerx-signin />
+          </span>
+        </span>
       </div>
 
       <div ref="scrollEl" class="graph-paper slim-scrollbar min-h-0 flex-1 overflow-y-auto">
