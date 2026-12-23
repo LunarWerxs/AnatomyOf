@@ -1,60 +1,21 @@
-<div align="center">
+<a href="https://anatomyof.lunarwerx.com"><img src=".github/readme.webp" alt="AnatomyOf: what every line of code is called. def greet(self) is a method definition" width="100%"></a>
 
-<a href="https://anatomyof.lunarwerx.com">
-  <img src="app/public/og-image.png" alt="AnatomyOf: interactive, annotated tours of source files" width="720" />
-</a>
+# AnatomyOf
 
-<p><em>An interactive, annotated tour of what's inside a source file, one language at a time.</em></p>
+A free, interactive guide to programming language syntax. Point at any part of a source file and see what it is called and what it does, in dozens of languages.
 
-<p>
-  <a href="https://anatomyof.lunarwerx.com"><img src="https://img.shields.io/badge/live_demo-anatomyof.lunarwerx.com-38bdf8?style=for-the-badge&logo=github&logoColor=white" alt="Live demo" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/LunarWerxs/anatomyof?style=for-the-badge&color=22c55e" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Vue_3-42b883?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Vue 3" />
-  <img src="https://img.shields.io/badge/Vite-646cff?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
-  <img src="https://img.shields.io/badge/TypeScript-3178c6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <a href="https://discord.gg/PsWpeNUzhk"><img src="https://img.shields.io/badge/Discord-join_the_community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
-</p>
+**[Open AnatomyOf](https://anatomyof.lunarwerx.com)** · [Python](https://anatomyof.lunarwerx.com/#/python/verbose) · [Rust](https://anatomyof.lunarwerx.com/#/rust/verbose) · [FAQ](#-faq)
 
-</div>
+[![Stars](https://img.shields.io/github/stars/LunarWerxs/AnatomyOf?color=f6b02e)](https://github.com/LunarWerxs/AnatomyOf/stargazers) [![Discord](https://img.shields.io/badge/Discord-join_the_community-5865F2?logo=discord&logoColor=white)](https://discord.gg/PsWpeNUzhk)
 
----
+## TL;DR
 
-AnatomyOf is a free, open-source web app that teaches programming language syntax through
-interactively annotated source-code examples, pairing minimal and verbose code samples with
-hover-and-click callouts that explain each structural part (imports, control flow, class
-definitions) for dozens of languages, plus non-code concept pages like a website or a CI
-pipeline.
-
-**[AnatomyOf](https://anatomyof.lunarwerx.com)** opens an example source file in a code
-window with color-coded callouts explaining every structural part: shebang, imports, class
-definitions, control flow, and more. **Hover** a callout to trace it into the code; **click**
-it for an in-depth writeup. Every language ships a **minimal** and a **verbose** example
-(switching between them morphs the code: lines the two share slide to their new place and
-only the differing lines fade in or out), light & dark themes, and shareable URLs like
-[`/#/python/verbose`](https://anatomyof.lunarwerx.com/#/python/verbose).
-
-Beyond real languages, **concept pages** dissect the structural anatomy of a website, a
-settings screen, a mobile app, a dashboard, an email, a CI pipeline, and a GitHub
-contribution: the same idea, applied to things that aren't code.
-
-## ✨ Highlights
-
-- 🔬 **Dozens of languages, plus concept pages**: from Python and Rust to Ada, Prolog, COBOL, GML, and WebAssembly
-- 🎨 **Color-coded callouts** wired to the exact lines they describe
-- 🖱️ **Hover to trace, click to dive**: a full deep-dive modal per concept, with a *Learn more* link
-- 🌗 **Light & dark themes**, and **fully mobile-responsive** (tap to pin a callout, tap again to open it)
-- 🧭 **Sidebar ranked by real-world popularity** (TIOBE Index), toggleable to A-Z, with instant search
-- ⚡ **Syntax highlighting by [Shiki](https://shiki.style)**. The same engine VS Code uses
-- 🔗 **Deep-linkable URLs** for every language and variant
-- 🥚 A few easter eggs hiding behind the code window's traffic-light buttons
-
-## 🚀 Live
-
-### → **[anatomyof.lunarwerx.com](https://anatomyof.lunarwerx.com)**
-
-## 🛠️ Built with
-
-**Bun** · **Vite** · **Vue 3** · **TypeScript** · **Tailwind CSS 4** · **Reka UI** · **Shiki**
+- **Point to see it, click to read about it.** Every note is tied to the exact lines it describes.
+- **A short and a long example** for every language, and the code moves from one to the other.
+- **From Python and Rust to COBOL and WebAssembly.**
+- **More than code.** See the parts of a website, an email, a dashboard or a build pipeline.
+- **Made for phones too**, light or dark.
+- **A link for every page**, so you can send someone the exact example.
 
 ## 🧑💻 Quick start / Develop
 
@@ -71,6 +32,9 @@ The live site is built and deployed by GitHub Actions in the companion
 this repo's `app/` on a schedule and on demand.
 
 ## ➕ Adding a language
+
+<details>
+<summary>How to add one</summary>
 
 Everything is data-driven, one file per language in `app/src/data/`:
 
@@ -97,7 +61,12 @@ Everything is data-driven, one file per language in `app/src/data/`:
 > Brand assets (favicon, social card, in-app mark) are all generated from
 > `app/public/logo.svg` via `bun run scripts/gen-brand.ts`.
 
+</details>
+
 ## 🖼️ Adding a Visual variant
+
+<details>
+<summary>How to add one</summary>
 
 Entries can carry a **third** toggle option next to *minimal* and *verbose*, showing
 diagrams instead of code. The button appears only for entries that define a `visual`
@@ -134,7 +103,16 @@ The maintainers' visual-variants design notes (kept privately) record the reason
 entries earn a diagram and which do not, what was tried and rejected, the remaining
 candidates with what each would cost, and the gotchas worth knowing before touching it.
 
+</details>
+
+## 🛠️ Built with
+
+**Bun** · **Vite** · **Vue 3** · **TypeScript** · **Tailwind CSS 4** · **Reka UI** · **Shiki**
+
 ## 🔒 Privacy
+
+<details>
+<summary>What the site counts</summary>
 
 On page load the site sends one anonymous visit ping to LunarWerx's own endpoint
 (`studio.connections.icu`): a random visitor id kept in `localStorage`. Server-side it
@@ -143,7 +121,12 @@ becomes a daily-uniques count (with coarse country) that expires after 90 days.
 AnatomyOf collects anonymous usage statistics (such as page views, the version in use and
 which features are used) to see what people use and improve it.
 
+</details>
+
 ## 🆚 How it compares
+
+<details>
+<summary>Beside Learn X in Y Minutes</summary>
 
 AnatomyOf sits closest to **[Learn X in Y Minutes](https://learnxinyminutes.com)**, a free,
 open-source, community-maintained catalog of language, framework, and tool overviews
@@ -157,7 +140,12 @@ a GitHub contribution) that a syntax-focused catalog doesn't cover. Compared wit
 language's own official docs or tutorial, AnatomyOf is narrower in depth (it is not a full
 reference) but consistent in presentation across every language it covers.
 
+</details>
+
 ## ❓ FAQ
+
+<details>
+<summary>Questions and answers</summary>
 
 **Is AnatomyOf free?**
 Yes. AnatomyOf is free and open source under the MIT License, with the full source on
@@ -195,6 +183,27 @@ things that aren't code, like a CI pipeline or a GitHub contribution.
 Yes. AnatomyOf is data-driven: adding a language means creating one `LanguageDef` file under
 `app/src/data/`, with minimal and verbose code examples plus an annotation catalog, then
 adding its grammar to the highlighter. See "Adding a language," above, for the full steps.
+
+</details>
+
+## What AnatomyOf is
+
+<details>
+<summary>The longer description</summary>
+
+AnatomyOf is a free, open-source web app that teaches programming language syntax through
+interactively annotated source-code examples, pairing minimal and verbose code samples with
+hover-and-click callouts that explain each structural part (imports, control flow, class
+definitions) for dozens of languages, plus non-code concept pages like a website or a CI
+pipeline.
+
+Beyond real languages, **concept pages** dissect the structural anatomy of a website, a
+settings screen, a mobile app, a dashboard, an email, a CI pipeline, and a GitHub
+contribution: the same idea, applied to things that aren't code.
+
+AnatomyOf is made by [LunarWerx Studios](https://lunarwerx.com), an independent software studio.
+
+</details>
 
 ## 📄 License
 
