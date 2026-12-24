@@ -342,10 +342,13 @@ const urls: Array<{ loc: string; priority: string }> = [
 
 for (const def of defs) {
   const canonical = `${ORIGIN}/${def.id}/`
-  write(
-    join(DIST, def.id),
-    buildPage(shell, def, canonical, canonical, defs, await render(`/${def.id}/`)),
-  )
+  const firstView = await render(`/${def.id}/`)
+  // A code page with no rows means gen-tokens skipped it: the reader would get an empty panel
+  // and download the whole highlighter to fill it.
+  if (!def.mockup && !firstView.includes('data-code-line')) {
+    throw new Error(`prerender: /${def.id}/ rendered without its code`)
+  }
+  write(join(DIST, def.id), buildPage(shell, def, canonical, canonical, defs, firstView))
   urls.push({ loc: canonical, priority: '0.8' })
   pages += 1
 

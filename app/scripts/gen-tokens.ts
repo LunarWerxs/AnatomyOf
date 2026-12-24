@@ -65,7 +65,8 @@ function addTokens(out: Out, lang: string, text: string): void {
 }
 
 for (const def of defs.sort((a, b) => a.id.localeCompare(b.id))) {
-  if (def.category === 'concept' || !def.examples) continue
+  // Skip by what a page renders, not by category: the CI and GitHub concept pages show code.
+  if (def.mockup || !def.examples) continue
   const lang = def.shikiLang
   if (!highlighter.getLoadedLanguages().includes(lang)) {
     const mod = await import(`@shikijs/langs/${LANG_MODULE[lang] ?? lang}`)
