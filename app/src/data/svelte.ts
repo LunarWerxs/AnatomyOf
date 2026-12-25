@@ -10,7 +10,7 @@ export const svelte: LanguageDef = {
   accentHex: '#ff3e00',
   officialUrl: 'https://svelte.dev/',
   shikiLang: 'svelte',
-  note: 'Svelte is a compiler, not a runtime framework: a .svelte file is a single component (script, markup, and styles together) that compiles to plain JavaScript which updates the DOM directly, so no framework library ships to the browser.',
+  note: 'Svelte is a compiler, not a runtime framework: a .svelte file is a single component (script, markup, and styles together) that compiles to plain JavaScript which updates the DOM directly, so only a small runtime ships to the browser alongside your code.',
   annotations: [
     {
       id: 'comment',
@@ -38,7 +38,7 @@ export const svelte: LanguageDef = {
       body: 'Values passed in from a parent, read with the `$props()` rune.',
       details:
         // arkitect-allow: no-bandaids - "legacy mode" is Svelte 5's own documented compatibility switch for `export let` props, the framework feature this entry explains; nothing here keeps a legacy path alive
-        "`let { name = 'world' } = $props()` destructures the values the parent passed to this component, with a default for anything omitted. Because it is ordinary destructuring, renaming (`let { class: className } = $props()`) and collecting the rest (`let { title, ...others } = $props()`) work exactly as they do anywhere else in JavaScript.\n\nProps are read-only by default: assigning to one is a mistake the compiler will flag, because the parent owns that value. A prop declared `$bindable()` opts into two-way flow so the child can write back to it, which is what `bind:` on a component uses under the hood. Before Svelte 5 this was written as `export let name`, which still works in legacy mode.",
+        "`let { name = 'world' } = $props()` destructures the values the parent passed to this component, with a default for anything omitted. Because it is ordinary destructuring, renaming (`let { class: className } = $props()`) and collecting the rest (`let { title, ...others } = $props()`) work exactly as they do anywhere else in JavaScript.\n\nProps flow one way by default: reassigning one only overrides it locally until the parent changes it, because the parent owns that value. A prop declared `$bindable()` opts into two-way flow so the child can write back to it, which is what `bind:` on a component uses under the hood. Before Svelte 5 this was written as `export let name`, which still works in legacy mode.",
       learnMore: 'https://svelte.dev/docs/svelte/$props',
       color: 'green',
       side: 'left',
@@ -78,7 +78,7 @@ export const svelte: LanguageDef = {
       title: 'Markup',
       body: "Everything outside `<script>` and `<style>` is the component's template.",
       details:
-        'The markup section is HTML, with no wrapping root element required and no separate template syntax to learn: an element is an element, an attribute is an attribute. Capitalized tags reference imported components (`<Card title="Hi" />`), and a handful of special elements such as `<svelte:head>`, `<svelte:window>`, and `<svelte:boundary>` reach outside the component tree.\n\nText and attributes may be interpolated with curly braces, and the compiler turns the whole section into imperative DOM code that touches only the nodes an update actually affects. There is no virtual DOM and no diff at runtime, which is the concrete reason a Svelte component compiles down to so little.',
+        'The markup section is HTML, with no wrapping root element required and no separate template syntax to learn: an element is an element, an attribute is an attribute. Capitalized tags reference imported components (`<Card title="Hi" />`), and there are a handful of special elements: `<svelte:head>` and `<svelte:window>` reach outside the component, while `<svelte:boundary>` catches errors inside it.\n\nText and attributes may be interpolated with curly braces, and the compiler turns the whole section into imperative DOM code that touches only the nodes an update actually affects. There is no virtual DOM and no diff at runtime, which is the concrete reason a Svelte component compiles down to so little.',
       learnMore: 'https://svelte.dev/docs/svelte/basic-markup',
       color: 'orange',
       side: 'left',
@@ -158,7 +158,7 @@ export const svelte: LanguageDef = {
       { code: '<!--', refs: ['comment'] },
       { code: '  One file, one component: logic, markup, and styles together.', refs: ['comment'] },
       {
-        code: '  The framework compiles itself away. Disappearing, as advertised.',
+        code: '  The framework mostly compiles itself away. Disappearing, as advertised.',
         refs: ['comment'],
       },
       { code: '-->', refs: ['comment'] },
@@ -174,6 +174,7 @@ export const svelte: LanguageDef = {
       { code: '  let count = $state(0)', refs: ['script', 'state'] },
       { code: "  let draft = $state('')", refs: ['script', 'state'] },
       { code: '  let items = $state([])', refs: ['script', 'state'] },
+      { code: '  let nextId = 0', refs: ['script'] },
       { code: '', refs: ['script'] },
       {
         code: '  // Derived: recomputed for you, never kept in sync by hand',
@@ -187,13 +188,16 @@ export const svelte: LanguageDef = {
       },
       { code: '  $effect(() => {', refs: ['script', 'effect'] },
       {
-        code: '    document.title = `${count} clicks, 0 kB of framework`',
+        code: '    document.title = `${count} clicks, 0 virtual DOMs`',
         refs: ['script', 'effect'],
       },
       { code: '  })', refs: ['script', 'effect'] },
       { code: '', refs: ['script'] },
       { code: '  function add() {', refs: ['script'] },
-      { code: '    if (draft.trim()) items.push(draft.trim())', refs: ['script'] },
+      {
+        code: '    if (draft.trim()) items.push({ id: nextId++, text: draft.trim() })',
+        refs: ['script'],
+      },
       { code: "    draft = ''", refs: ['script'] },
       { code: '  }', refs: ['script'] },
       { code: '</script>', refs: ['script'] },
@@ -219,8 +223,8 @@ export const svelte: LanguageDef = {
       },
       { code: '{:else}', refs: ['block'] },
       { code: '  <ul>', refs: ['block', 'markup'] },
-      { code: '    {#each items as item, i (item)}', refs: ['block'] },
-      { code: '      <li>{i + 1}. {item}</li>', refs: ['block', 'expression'] },
+      { code: '    {#each items as item, i (item.id)}', refs: ['block'] },
+      { code: '      <li>{i + 1}. {item.text}</li>', refs: ['block', 'expression'] },
       { code: '    {/each}', refs: ['block'] },
       { code: '  </ul>', refs: ['block', 'markup'] },
       { code: '{/if}', refs: ['block'] },

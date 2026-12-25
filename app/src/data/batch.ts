@@ -7,6 +7,7 @@ export const batch: LanguageDef = {
   titleWord: 'Batch',
   article: 'a',
   extensions: ['.bat', '.cmd'],
+  aliases: ['windows command prompt', 'cmd'],
   accentHex: '#d97706',
   officialUrl:
     'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd',
@@ -29,7 +30,7 @@ export const batch: LanguageDef = {
       title: 'Comment (REM / ::)',
       body: 'Lines ignored by the interpreter.',
       details:
-        '`REM` is the documented comment command; anything after it on the line is ignored. `::` is a widely used trick that works because it is parsed as a malformed label, which `cmd.exe` silently skips when not the target of a `goto`.\n\nThe two are not fully interchangeable: `::` cannot appear inside a parenthesized block like an `if` or `for` body without breaking parsing, whereas `REM` can. Trailing `&` command separators after `REM` are also treated as part of the comment, while `::` does not support that.',
+        '`REM` is the documented comment command; anything after it on the line is ignored. `::` is a widely used trick that works because it is parsed as a malformed label, which `cmd.exe` silently skips when not the target of a `goto`.\n\nThe two are not fully interchangeable: `::` cannot appear inside a parenthesized block like an `if` or `for` body without breaking parsing, whereas `REM` can. With either one, a trailing `&` and whatever follows it are treated as part of the comment.',
       learnMore:
         'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/rem',
       color: 'slate',
@@ -73,7 +74,7 @@ export const batch: LanguageDef = {
       title: 'Conditional flow',
       body: 'Executes code based on a condition (if ... ( ... ) goto ...).',
       details:
-        '`if` tests a condition and, when true, runs the parenthesized block that follows; `cmd.exe` parses the whole block as a single unit before executing any of it. Comparisons are done with `==` for strings (optionally case-insensitively with `/i`), or with switches like `/exist` for files and `errorlevel` for exit codes.\n\nThere is no `elif`; additional branches are chained with `) else if ... (` or nested `if` statements. Because the entire block is parsed up front, variables that change inside it need delayed expansion (`!VAR!`) to be read reliably within the same block.',
+        '`if` tests a condition and, when true, runs the parenthesized block that follows; `cmd.exe` parses the whole block as a single unit before executing any of it. Comparisons are done with `==` for strings (optionally case-insensitively with `/i`), or with keywords like `exist` for files and `errorlevel` for exit codes.\n\nThere is no `elif`; additional branches are chained with `) else if ... (` or nested `if` statements. Because the entire block is parsed up front, variables that change inside it need delayed expansion (`!VAR!`) to be read reliably within the same block.',
       learnMore:
         'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/if',
       color: 'orange',
@@ -142,7 +143,7 @@ export const batch: LanguageDef = {
       { code: 'echo Welcome to %APP_NAME% v%VERSION%!', refs: ['command-args'] },
       { code: '' },
       {
-        code: 'REM Check for command-line argument (quote it, or %1 will "helpfully" eat your spaces)',
+        code: 'REM Check for command-line argument (quote it, or an empty %1 will "helpfully" break the syntax)',
       },
       { code: 'if "%1"=="" (', refs: ['command-line-arg', 'conditional-flow'] },
       {

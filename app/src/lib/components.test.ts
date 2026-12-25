@@ -47,7 +47,7 @@ describe('SFC accessibility and performance contracts', () => {
   it('AppSidebar.vue uses semantic <nav> + <RouterLink> + aria-current without TabsRoot (F-07, F-08)', () => {
     expect(AppSidebarRaw).toContain('<nav aria-label="Languages and concepts">')
     expect(AppSidebarRaw).toContain('<RouterLink')
-    expect(AppSidebarRaw).toContain(':aria-current="lang.id === model ? \'page\' : undefined"')
+    expect(AppSidebarRaw).toContain(':aria-current="lang.id === current ? \'page\' : undefined"')
     expect(AppSidebarRaw).toContain('aria-label="Close menu"')
     expect(AppSidebarRaw).not.toContain('TabsRoot')
     expect(AppSidebarRaw).not.toContain('TabsList')
@@ -56,7 +56,7 @@ describe('SFC accessibility and performance contracts', () => {
 
   it('App.vue binds :inert on closed mobile sidebar and handles Escape (F-07)', () => {
     expect(AppRaw).toContain(':inert="!sidebarOpen && isMobile"')
-    expect(AppRaw).toContain("event.key === 'Escape'")
+    expect(AppRaw).toContain("event.key !== 'Escape'")
     expect(AppRaw).toContain('closeSidebar(true)')
   })
 
@@ -65,8 +65,8 @@ describe('SFC accessibility and performance contracts', () => {
     expect(CodeChipRaw).toContain('await prebuiltTokens(')
   })
 
-  it('AnnotationCard.vue renders inline segments via splitInline without <CodeChip> (F-04)', () => {
-    expect(AnnotationCardRaw).toContain('splitInline(')
-    expect(AnnotationCardRaw).not.toContain('<CodeChip')
+  it('AnnotationCard.vue renders inline text without asking for highlighted chips (F-04)', () => {
+    expect(AnnotationCardRaw).toContain('<InlineText')
+    expect(AnnotationCardRaw).not.toContain(':lang=')
   })
 })

@@ -7,92 +7,109 @@
  * 270 kB of script, 60-70 kB gzipped), and then tokenizing the example cost two main-thread
  * tasks of 120-175 ms. The examples are static data, so the result is the same every time.
  *
- * This runs the exact same Shiki (same core, same JS regex engine, same grammar and theme
- * packages the browser would load) over every minimal and verbose example and writes one
- * small JSON per grammar to src/data/tokens.generated/ (gitignored, rebuilt by `bun run
- * build`). src/lib/prebuilt-tokens.ts loads it. Anything not found there (a new example in
- * `bun run dev` before a rebuild, the light-theme easter egg, the dialog's code chips)
- * still goes through live Shiki exactly as before.
+ * This runs the browser's own highlight() over every minimal and verbose example and every
+ * inline snippet the dialogs show, and writes one small JSON per grammar to
+ * src/data/tokens.generated/ (gitignored, rebuilt by `bun run build`).
+ * src/lib/prebuilt-tokens.ts loads it. Anything not found there (a new example in `bun run dev`
+ * before a rebuild, the light-theme easter egg) still goes through live Shiki.
+ *
+ * A snippet that has not changed since the last run is copied from that run's files, unless
+ * anything that decides its colors has changed (see `stamp`). The output is the same either way.
  *
  * Format: { colors: string[], examples: { [fnv1a(code)]: [[text, colorIndex], ...][] } }
  */
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { createHighlighterCore } from 'shiki/core'
-import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import { buildAnatomy } from '../src/lib/anatomy'
 import { fnv1a } from '../src/lib/code-hash'
-import { CODE_THEME } from '../src/lib/highlighter'
+import { highlight } from '../src/lib/highlighter'
 import { splitInline } from '../src/lib/inline'
-import type { ExampleVariant, LanguageDef } from '../src/lib/types'
+import type { ExampleVariant } from '../src/lib/types'
+import { defs } from './defs'
 
-const DATA_DIR = join(import.meta.dir, '..', 'src', 'data')
-const OUT = join(DATA_DIR, 'tokens.generated')
-const SKIP = new Set(['index.ts', 'comingSoon.ts', 'catalog.generated.ts'])
-// Grammar ids whose @shikijs/langs module name differs from the id.
-const LANG_MODULE: Record<string, string> = {}
+const ROOT = join(import.meta.dir, '..')
+const OUT = join(ROOT, 'src', 'data', 'tokens.generated')
+const STAMP_FILE = join(OUT, 'stamp.txt')
 
-const defs: LanguageDef[] = []
-for (const file of readdirSync(DATA_DIR).filter((f) => f.endsWith('.ts') && !SKIP.has(f))) {
-  const mod = (await import(pathToFileURL(join(DATA_DIR, file)).href)) as Record<string, unknown>
-  for (const v of Object.values(mod)) {
-    if (v && typeof v === 'object' && 'id' in v && 'annotations' in v) defs.push(v as LanguageDef)
-  }
+type Lines = [string, number][][]
+type TokenFile = { colors: string[]; examples: Record<string, Lines> }
+
+const read = (path: string) => readFileSync(join(ROOT, path), 'utf8')
+const version = (name: string) => JSON.parse(read(`node_modules/${name}/package.json`)).version
+
+/** Everything besides the text that decides a token's color. */
+const stamp = fnv1a(
+  [
+    ...['shiki', '@shikijs/langs', '@shikijs/themes'].map(version),
+    read('src/lib/highlighter.ts'),
+    read('src/lib/contrast.ts'),
+    read('scripts/gen-tokens.ts'),
+  ].join('\n'),
+)
+const reusable = existsSync(STAMP_FILE) && readFileSync(STAMP_FILE, 'utf8') === stamp
+
+function previous(lang: string): TokenFile | null {
+  const path = join(OUT, `${lang}.json`)
+  return reusable && existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null
 }
 
-const highlighter = await createHighlighterCore({
-  themes: [import(`@shikijs/themes/${CODE_THEME}`)],
-  langs: [],
-  engine: createJavaScriptRegexEngine(),
-})
+const byLang = new Map<string, { out: TokenFile; before: TokenFile | null }>()
+let reused = 0
 
-type Out = { colors: string[]; examples: Record<string, [string, number][][]> }
-const byLang = new Map<string, Out>()
-
-function addTokens(out: Out, lang: string, text: string): void {
+async function add(lang: string, text: string): Promise<void> {
+  let entry = byLang.get(lang)
+  if (!entry) {
+    entry = { out: { colors: [], examples: {} }, before: previous(lang) }
+    byLang.set(lang, entry)
+  }
+  const { out, before } = entry
   const hash = fnv1a(text)
   if (out.examples[hash]) return
-  const { tokens } = highlighter.codeToTokens(text, { lang, theme: CODE_THEME })
-  out.examples[hash] = tokens.map((line) =>
-    line.map((t) => {
-      const color = t.color ?? ''
-      let i = out.colors.indexOf(color)
-      if (i < 0) i = out.colors.push(color) - 1
-      return [t.content, i] as [string, number]
-    }),
+
+  // Colors are numbered in the order this run meets them, reused or not, so the files never
+  // depend on what an earlier run left behind.
+  const colorIndex = (color: string) => {
+    const known = out.colors.indexOf(color)
+    return known < 0 ? out.colors.push(color) - 1 : known
+  }
+  const old = before?.examples[hash]
+  if (before && old && old.map((l) => l.map(([t]) => t).join('')).join('\n') === text) {
+    out.examples[hash] = old.map((line) =>
+      line.map(([content, color]) => [content, colorIndex(before.colors[color])]),
+    )
+    reused += 1
+    return
+  }
+  const lines = await highlight(text, lang)
+  out.examples[hash] = lines.map((line) =>
+    line.map((token) => [token.content, colorIndex(token.color ?? '')]),
   )
 }
 
-for (const def of defs.sort((a, b) => a.id.localeCompare(b.id))) {
-  // Skip by what a page renders, not by category: the CI and GitHub concept pages show code.
-  if (def.mockup || !def.examples) continue
-  const lang = def.shikiLang
-  if (!highlighter.getLoadedLanguages().includes(lang)) {
-    const mod = await import(`@shikijs/langs/${LANG_MODULE[lang] ?? lang}`)
-    await highlighter.loadLanguage(mod.default)
-  }
-  const out = byLang.get(lang) ?? { colors: [], examples: {} }
-  byLang.set(lang, out)
-  for (const variant of Object.keys(def.examples) as ExampleVariant[]) {
-    const { code } = buildAnatomy(def, variant)
-    addTokens(out, lang, code)
+for (const def of defs) {
+  for (const variant of Object.keys(def.examples ?? {}) as ExampleVariant[]) {
+    await add(def.shikiLang, buildAnatomy(def, variant).code)
   }
   for (const annotation of def.annotations) {
     for (const seg of [...splitInline(annotation.body), ...splitInline(annotation.details)]) {
-      if (seg.kind === 'code') addTokens(out, lang, seg.text)
+      if (seg.kind === 'code') await add(def.shikiLang, seg.text)
     }
   }
 }
 
-rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
+for (const file of readdirSync(OUT)) {
+  if (file.endsWith('.json') && !byLang.has(file.slice(0, -5))) rmSync(join(OUT, file))
+}
 let bytes = 0
-for (const [lang, out] of byLang) {
+let snippets = 0
+for (const [lang, { out }] of byLang) {
   const json = JSON.stringify(out)
   bytes += json.length
+  snippets += Object.keys(out.examples).length
   writeFileSync(join(OUT, `${lang}.json`), json)
 }
+writeFileSync(STAMP_FILE, stamp)
 console.log(
-  `gen-tokens: ${byLang.size} grammars, ${[...byLang.values()].reduce((n, o) => n + Object.keys(o.examples).length, 0)} examples, ${Math.round(bytes / 1024)} kB`,
+  `gen-tokens: ${byLang.size} grammars, ${snippets} snippets (${reused} unchanged), ${Math.round(bytes / 1024)} kB`,
 )

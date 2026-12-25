@@ -224,6 +224,11 @@ export interface LanguageDef {
   titleNoun?: string
   article: 'a' | 'an'
   extensions: string[]
+  /**
+   * Other names people search for ("golang", "c sharp"). Case, spaces and hyphens are ignored, so
+   * one spelling covers "objective-c", "objective c" and "objectivec".
+   */
+  aliases?: string[]
   /** Hex color used for the highlighted title word and sidebar dot */
   accentHex: string
   /** Link to the language's official page (title word links here) */
@@ -259,7 +264,7 @@ export interface LanguageDef {
  */
 export type LanguageMeta = Pick<
   LanguageDef,
-  'id' | 'name' | 'category' | 'popularity' | 'accentHex' | 'extensions' | 'shikiLang'
+  'id' | 'name' | 'category' | 'popularity' | 'accentHex' | 'extensions' | 'aliases' | 'shikiLang'
 >
 
 /** An annotation with its computed 1-indexed inclusive line ranges. */

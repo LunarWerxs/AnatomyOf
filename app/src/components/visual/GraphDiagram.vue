@@ -25,12 +25,7 @@ const on = (ref: string) => props.activeId === ref
 </script>
 
 <template>
-  <svg
-    :viewBox="`0 0 ${layout.width} ${layout.height}`"
-    class="w-full"
-    :style="{ height: 'auto' }"
-    role="img"
-  >
+  <svg :viewBox="`0 0 ${layout.width} ${layout.height}`" class="w-full" :style="{ height: 'auto' }">
     <defs>
       <!-- context-stroke makes one marker take each arrow's own colour. -->
       <marker
@@ -60,7 +55,7 @@ const on = (ref: string) => props.activeId === ref
       <text
         x="16"
         :y="lane.y - 24"
-        class="fill-zinc-400 text-[10px] font-bold uppercase tracking-[0.13em] dark:fill-zinc-500"
+        class="fill-zinc-500 text-[10px] font-bold uppercase tracking-[0.13em] dark:fill-zinc-400"
       >
         {{ lane.label }}
       </text>
@@ -82,13 +77,14 @@ const on = (ref: string) => props.activeId === ref
         :marker-end="link.arrow ? 'url(#vg-arrow)' : undefined"
         class="transition-[stroke-width] duration-150"
       />
+      <!-- Outlined in the panel's own colour, so a line passing behind stays readable -->
       <text
         v-if="link.label"
         :x="link.labelX"
         :y="link.labelY"
         text-anchor="middle"
         fill="currentColor"
-        class="font-mono text-[10.5px] font-semibold"
+        class="stroke-white [paint-order:stroke] [stroke-width:4px] dark:stroke-zinc-900 font-mono text-[10.5px] font-semibold"
       >
         {{ link.label }}
       </text>

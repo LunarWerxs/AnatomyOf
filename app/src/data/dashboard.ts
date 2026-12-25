@@ -31,7 +31,7 @@ export const dashboard: LanguageDef = {
       title: 'Top bar',
       body: 'The header with the page title, search, and account menu.',
       details:
-        'The top bar names the current view and hosts global controls: search, notifications, and the user/account menu. It is the dashboard’s constant frame, distinct from the sidebar’s section navigation.\n\nKeeping account and global actions here (separate from the data below) means the workspace can change entirely while the controls stay exactly where the user expects them.',
+        'The top bar names the current view and hosts global controls: search and the user/account menu. It is the dashboard’s constant frame, distinct from the sidebar’s section navigation.\n\nKeeping account and global actions here (separate from the data below) means the workspace can change entirely while the controls stay exactly where the user expects them.',
       learnMore: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/header',
       color: 'blue',
       side: 'left',
@@ -51,7 +51,7 @@ export const dashboard: LanguageDef = {
       title: 'KPI / stat card',
       body: 'A single headline number with its trend.',
       details:
-        'A KPI card surfaces one key metric big and bold (revenue, active users, churn) usually paired with a comparison to the previous period (▲ 12%). A row of them across the top answers "how are we doing?" in a glance.\n\nThe value should dominate, the delta should be color-coded (green up / red down, but mind that "up" is not always good. Churn rising is bad), and each card should link through to the detail behind the number.',
+        'A KPI card surfaces one key metric big and bold (revenue, active users, churn) usually paired with a comparison to the previous period (▲ 12%). A row of them across the top answers "how are we doing?" in a glance.\n\nThe value should dominate, the delta should be color-coded by good or bad rather than by direction (green for good, red for bad, so revenue rising is green and so is churn falling), and each card should link through to the detail behind the number.',
       learnMore: 'https://en.wikipedia.org/wiki/Performance_indicator',
       color: 'teal',
       side: 'left',

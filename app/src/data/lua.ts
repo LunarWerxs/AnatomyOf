@@ -17,7 +17,7 @@ export const lua: LanguageDef = {
       title: 'Comment',
       body: 'Single-line (`--`) or block (`--[[...]]`), ignored by the interpreter.',
       details:
-        '`--` starts a comment that runs to the end of the line, the most common form in everyday Lua code. A `--[[` / `]]` pair brackets a block comment that can span many lines, which is handy for a file-level overview or for temporarily disabling a chunk of code.\n\nBoth forms are stripped before execution and have no effect on the running program. Because the block form uses the same long-bracket syntax as multi-line strings, some editors and linters get confused if a `]]` appears inside the commented-out text, so nested block comments are best avoided.',
+        '`--` starts a comment that runs to the end of the line, the most common form in everyday Lua code. A `--[[` / `]]` pair brackets a block comment that can span many lines, which is handy for a file-level overview or for temporarily disabling a chunk of code.\n\nBoth forms are stripped before execution and have no effect on the running program. Because the block form uses the same long-bracket syntax as multi-line strings, the comment ends at the first `]]`, even one inside the commented-out text. Use `--[==[` and `]==]` when that is a risk.',
       learnMore: 'https://www.lua.org/manual/5.4/manual.html#3.1',
       color: 'slate',
       side: 'left',
@@ -107,7 +107,7 @@ export const lua: LanguageDef = {
       title: 'Function call',
       body: 'Executing a function, such as `print(...)` or a user-defined one.',
       details:
-        '`print(message)` and `greetUser("Alice")` both call a function by following its name with parentheses containing the arguments. `print` is part of the small set of global functions the standard library installs, writing its arguments to standard output separated by tabs: the everyday debugging tool in Lua, much like `console.log` elsewhere.\n\nA call can be used as a statement on its own (`greetUser("Alice")`) or as an expression whose result feeds something else, and since functions can return multiple values, a call like `return true` at the end of a function simply hands that value back to whoever called it.',
+        '`print(message)` and `greetUser("Alice")` both call a function by following its name with parentheses containing the arguments. `print` is part of the small set of global functions the standard library installs, writing its arguments to standard output separated by tabs: the everyday debugging tool in Lua, much like `console.log` elsewhere.\n\nA call can be used as a statement on its own (`greetUser("Alice")`) or as an expression whose result feeds something else, and `return true` at the end of a function hands that value back to whoever called it. Functions can even return several values at once.',
       learnMore: 'https://www.lua.org/manual/5.4/manual.html#3.4.10',
       color: 'rose',
       side: 'right',
@@ -165,7 +165,7 @@ export const lua: LanguageDef = {
       },
       {
         code: '  return true\nend',
-        refs: ['function', 'function-call'],
+        refs: ['function'],
       },
       { code: '' },
       { code: '-- Main execution block', refs: ['comment'] },

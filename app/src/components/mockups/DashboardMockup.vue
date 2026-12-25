@@ -77,7 +77,7 @@ const bars = [40, 62, 48, 75, 58, 88, 70]
           <div class="rounded-lg border border-zinc-200 p-3 dark:border-zinc-700">
             <div class="text-[10px] uppercase tracking-wide text-zinc-400">Churn</div>
             <div class="text-lg font-black text-zinc-900 dark:text-zinc-50">1.8%</div>
-            <div class="text-[10px] font-semibold text-red-500 dark:text-red-400">▼ 0.3%</div>
+            <div class="text-[10px] font-semibold text-green-600 dark:text-green-400">▼ 0.3%</div>
           </div>
         </div>
 

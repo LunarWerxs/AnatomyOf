@@ -11,6 +11,7 @@ export const ci: LanguageDef = {
   titleNoun: 'pipeline',
   article: 'a',
   extensions: ['.yml', '.yaml'],
+  aliases: ['github actions', 'continuous integration', 'workflow', 'ci/cd'],
   accentHex: '#2088ff',
   officialUrl:
     'https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions',
@@ -22,7 +23,7 @@ export const ci: LanguageDef = {
       title: 'Workflow name',
       body: "The label shown in the Actions tab and on every commit's status.",
       details:
-        "`name:` is the human-facing title of the whole pipeline. It appears in the repository's Actions tab, in the checks list on a pull request, and in the emails you get when a run fails. If you omit it, GitHub falls back to the file path, which is legal and unhelpful.\n\nA separate `run-name:` key can title each individual *run*, and it accepts expressions, so a workflow can label runs with the branch or the person who triggered them. The file itself must live in `.github/workflows/` in the default branch to be picked up at all.",
+        "`name:` is the human-facing title of the whole pipeline. It appears in the repository's Actions tab, in the checks list on a pull request, and in the emails you get when a run fails. If you omit it, GitHub falls back to the file path, which is legal and unhelpful.\n\nA separate `run-name:` key can title each individual *run*, and it accepts expressions, so a workflow can label runs with the branch or the person who triggered them. The file itself must live in `.github/workflows/` to be picked up at all, and some triggers, `schedule` among them, only fire from the default branch.",
       learnMore:
         'https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#name',
       color: 'slate',
@@ -33,7 +34,7 @@ export const ci: LanguageDef = {
       title: 'Trigger (`on:`)',
       body: 'The events that start a run: pushes, pull requests, a clock, a button.',
       details:
-        '`on:` answers "when does this run?". `push` and `pull_request` are the everyday pair, each optionally narrowed by `branches:`, `tags:`, or `paths:` filters so that a docs-only change does not spend ten minutes compiling. `schedule:` takes cron expressions and runs on GitHub\'s clock in UTC. `workflow_dispatch:` adds a **Run workflow** button in the UI and can declare typed `inputs:`.\n\nOne trap is worth knowing early: `pull_request` runs the workflow *as defined in the pull request* but denies it secrets and write access, precisely because the code came from a stranger. `pull_request_target` grants those, running the base branch\'s definition instead, and misusing it is the classic Actions security hole.',
+        "`on:` answers \"when does this run?\". `push` and `pull_request` are the everyday pair, each optionally narrowed by `branches:`, `tags:`, or `paths:` filters so that a docs-only change does not spend ten minutes compiling. `schedule:` takes cron expressions and runs on GitHub's clock in UTC. `workflow_dispatch:` adds a **Run workflow** button in the UI and can declare typed `inputs:`.\n\nOne trap is worth knowing early: `pull_request` runs the workflow *as defined in the pull request* but when it comes from a fork (or Dependabot) denies it secrets and write access, precisely because the code may be a stranger's. `pull_request_target` grants those, running the default branch's definition instead, and misusing it is the classic Actions security hole.",
       learnMore:
         'https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows',
       color: 'blue',
@@ -77,7 +78,7 @@ export const ci: LanguageDef = {
       title: 'Runner (`runs-on:`)',
       body: 'Which machine executes the job.',
       details:
-        '`runs-on:` picks the hardware and operating system. GitHub-hosted labels like `ubuntu-latest`, `windows-latest`, and `macos-latest` give you a clean virtual machine that is created for this job and destroyed afterwards, preloaded with common toolchains. The `-latest` labels move: `ubuntu-latest` currently means Ubuntu 24.04, and GitHub migrates the label to newer images on a published schedule, so pinning an explicit `ubuntu-24.04` is the way to avoid being surprised by that.\n\nThe alternative is a self-hosted runner, your own machine registered with the repo, used when a job needs particular hardware, a private network, or more RAM than the hosted tiers offer.',
+        '`runs-on:` picks the hardware and operating system. GitHub-hosted labels like `ubuntu-latest`, `windows-latest`, and `macos-latest` give you a clean virtual machine that is created for this job and destroyed afterwards, preloaded with common toolchains. The `-latest` labels move: `ubuntu-latest` moves to a newer Ubuntu release over time, on a published schedule, so pinning an explicit `ubuntu-24.04` is the way to avoid being surprised by that.\n\nThe alternative is a self-hosted runner, your own machine registered with the repo, used when a job needs particular hardware, a private network, or more RAM than the hosted tiers offer.',
       learnMore:
         'https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idruns-on',
       color: 'green',
@@ -110,7 +111,7 @@ export const ci: LanguageDef = {
       title: 'Step',
       body: 'One ordered task inside a job. Steps share the same machine.',
       details:
-        "A job's `steps:` run one after another on the same runner, so unlike jobs they *do* share a working directory and any environment changes made along the way. Each step can carry a `name:` for the log, an `id:` so later steps can read its outputs, and its own `env:`, `if:`, `working-directory:`, or `continue-on-error:`.\n\nThe first step of almost every workflow is a checkout, because the runner starts empty: it has your repository's *name*, not its files. A step that fails stops the job at that point, which is why ordering matters and why the cheapest checks are usually put first.",
+        "A job's `steps:` run one after another on the same runner, so unlike jobs they *do* share a working directory and filesystem (environment variables carry over only if written to `$GITHUB_ENV`). Each step can carry a `name:` for the log, an `id:` so later steps can read its outputs, and its own `env:`, `if:`, `working-directory:`, or `continue-on-error:`.\n\nThe first step of almost every workflow is a checkout, because the runner starts empty: it has your repository's *name*, not its files. A step that fails stops the job at that point, which is why ordering matters and why the cheapest checks are usually put first.",
       learnMore:
         'https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idsteps',
       color: 'rose',
@@ -132,7 +133,7 @@ export const ci: LanguageDef = {
       title: 'Shell command (`run:`)',
       body: 'Executes commands directly on the runner, exactly as you would locally.',
       details:
-        "`run:` is the escape hatch and the workhorse. It hands a string to the runner's shell (bash on Linux and macOS, PowerShell on Windows, overridable per step with `shell:`). A block scalar written with `|` lets one step hold several lines of script.\n\nThe rule that governs everything is the exit code: zero passes, anything else fails the step and therefore the job. That is why `npm test` needs no special integration to work here. Bash steps run with `set -eo pipefail` by default, so a failure partway through a multi-line script stops it rather than sailing on to report success.",
+        "`run:` is the escape hatch and the workhorse. It hands a string to the runner's shell (bash on Linux and macOS, PowerShell on Windows, overridable per step with `shell:`). A block scalar written with `|` lets one step hold several lines of script.\n\nThe rule that governs everything is the exit code: zero passes, anything else fails the step and therefore the job. That is why `npm test` needs no special integration to work here. Bash steps run with `set -e` by default (add `shell: bash` to get `pipefail` too), so a failure partway through a multi-line script stops it rather than sailing on to report success.",
       learnMore:
         'https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsrun',
       color: 'teal',
@@ -270,11 +271,11 @@ export const ci: LanguageDef = {
       { code: 'permissions:\n  contents: read', refs: ['permissions'] },
       { code: '' },
       {
-        code: '# One live run per branch. Cancels the six you queued while\n# fixing the last one.',
+        code: '# One live run per branch. On pull requests, a new push cancels\n# the run you just made stale.',
         refs: ['concurrency'],
       },
       {
-        code: 'concurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true',
+        code: "concurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
         refs: ['concurrency'],
       },
       { code: '' },

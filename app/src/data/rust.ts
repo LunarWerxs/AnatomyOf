@@ -139,8 +139,8 @@ export const rust: LanguageDef = {
             ref: 'ownership',
             label: 's owns the String',
             start: 0,
-            end: 11,
-            note: 'freed here, automatically',
+            end: 9,
+            note: 'moved out here, nothing left to free',
           },
           {
             id: 'shared',

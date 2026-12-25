@@ -37,7 +37,7 @@ export const php: LanguageDef = {
       title: 'Namespace declaration',
       body: 'Organizes code into logical groups and avoids name collisions.',
       details:
-        "A `namespace MyProject\\Models;` statement, when present, must be the first statement in the file (aside from comments and the opening tag). It groups related classes, functions, and constants under a prefix, so two libraries can each define a class named `User` without colliding, as long as they live in different namespaces.\n\nNamespaces are separated with a backslash, mirroring the directory-like structure most autoloaders (including Composer's PSR-4 standard) expect: `MyProject\\Models\\User` typically resolves to a file at `src/Models/User.php`. Code outside the namespace refers back to it with a fully qualified name or a `use` import.",
+        "A `namespace MyProject\\Models;` statement, when present, must be the first statement in the file (aside from comments, the opening tag, and any `declare`). It groups related classes, functions, and constants under a prefix, so two libraries can each define a class named `User` without colliding, as long as they live in different namespaces.\n\nNamespaces are separated with a backslash, mirroring the directory-like structure most autoloaders (including Composer's PSR-4 standard) expect: `MyProject\\Models\\User` typically resolves to a file at `src/Models/User.php`. Code outside the namespace refers back to it with a fully qualified name or a `use` import.",
       learnMore: 'https://www.php.net/manual/en/language.namespaces.rationale.php',
       color: 'sky',
       side: 'left',
@@ -67,7 +67,7 @@ export const php: LanguageDef = {
       title: 'Property (class variable)',
       body: 'Data stored within an object, declared with a visibility modifier.',
       details:
-        'A property declared in the class body, like `private DateTime $createdAt;`, holds state that belongs to each object created from the class. `public`, `protected`, and `private` control whether outside code, subclasses, or only the class itself can read and write the property directly.\n\nAs of PHP 7.4+, properties can carry an optional type declaration (`string $name`), which the engine enforces at assignment time, a mismatched type throws a `TypeError` rather than silently coercing. Marking a property `readonly` (PHP 8.1+) additionally forbids changing it after it is first set.',
+        'A property declared in the class body, like `private DateTime $createdAt;`, holds state that belongs to each object created from the class. `public`, `protected`, and `private` control whether outside code, subclasses, or only the class itself can read and write the property directly.\n\nAs of PHP 7.4+, properties can carry an optional type declaration (`string $name`), which the engine enforces at assignment time, a mismatched type throws a `TypeError`, though without `strict_types=1` scalars such as `"5"` for an `int` are quietly coerced. Marking a property `readonly` (PHP 8.1+) additionally forbids changing it after it is first set.',
       learnMore: 'https://www.php.net/manual/en/language.oop5.properties.php',
       color: 'purple',
       side: 'right',
@@ -87,7 +87,7 @@ export const php: LanguageDef = {
       title: 'Method / function definition',
       body: 'A reusable block of code defined with `function`, inside or outside a class.',
       details:
-        "`function greet(): string { ... }` defines a function; the same syntax inside a class body defines a method, callable on an instance as `$alice->greet()`. An optional return type after the colon (here `string`) is enforced by the engine when strict typing is enabled with `declare(strict_types=1);` at the top of the file.\n\nMethods and functions can take typed parameters, default values, and a variadic `...$args` catch-all. Inside an instance method, `$this` refers to the object the method was called on and is how the body reaches the object's own properties, e.g. `$this->name`.",
+        "`function greet(): string { ... }` defines a function; the same syntax inside a class body defines a method, callable on an instance as `$alice->greet()`. An optional return type after the colon (here `string`) is always enforced by the engine; `declare(strict_types=1);` at the top of the file only stops scalar values being coerced to fit.\n\nMethods and functions can take typed parameters, default values, and a variadic `...$args` catch-all. Inside an instance method, `$this` refers to the object the method was called on and is how the body reaches the object's own properties, e.g. `$this->name`.",
       learnMore: 'https://www.php.net/manual/en/functions.user-defined.php',
       color: 'pink',
       side: 'right',
@@ -117,7 +117,7 @@ export const php: LanguageDef = {
       title: 'String interpolation',
       body: 'Embeds variables directly inside double-quoted strings.',
       details:
-        'A double-quoted string like `"Hello, my name is $name."` substitutes `$name`\'s value directly into the text at runtime; single-quoted strings never interpolate and treat `$name` as literal characters. Reaching into an object property or array element needs the curly-brace form, `"{$this->name}"` or `"{$items[\'key\']}"`, so the parser knows exactly where the expression ends.\n\nInterpolation is generally preferred over concatenation with `.` for readability when mixing several variables into one string, though both compile to the same underlying operation and neither is meaningfully faster than the other in modern PHP.',
+        'A double-quoted string like `"Hello, my name is $name."` substitutes `$name`\'s value directly into the text at runtime; single-quoted strings never interpolate and treat `$name` as literal characters. Simple property or array access works bare, but the curly-brace form, `"{$this->name}"` or `"{$items[\'key\']}"`, shows the parser exactly where the expression ends and is needed for deeper access.\n\nInterpolation is generally preferred over concatenation with `.` for readability when mixing several variables into one string, though both compile to the same underlying operation and neither is meaningfully faster than the other in modern PHP.',
       learnMore:
         'https://www.php.net/manual/en/language.types.string.php#language.types.string.parsing',
       color: 'indigo',
@@ -219,12 +219,11 @@ export const php: LanguageDef = {
       { code: 'if (isset($alice)) {' },
       {
         code: '    echo "\\nUser object is set. isset() agrees, for once.";',
-        refs: ['string-interp'],
       },
       { code: '}' },
       { code: '' },
       {
-        code: '?> <!-- Closing PHP tag (optional at end of file, and rarely used -- the tag that launched a thousand style-guide debates) -->',
+        code: '?> <!-- Optional closing tag. Past it is HTML, so this comment really does get printed -->',
       },
     ],
   },

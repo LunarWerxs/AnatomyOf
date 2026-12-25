@@ -3,7 +3,7 @@
  *
  * Emits two things, both derived from the data files (single source of truth):
  *   · `catalog`, the lightweight metadata (id/name/category/popularity/accent/
- *                  extensions) the sidebar + router need for EVERY language, so the
+ *                  extensions/aliases) the sidebar + router need for EVERY language, so the
  *                  entry bundle carries only that, not the heavy annotations/examples.
  *   · `loaders`: id → dynamic import() of the FULL LanguageDef, one chunk each,
  *                  pulled on demand when a language is selected.
@@ -55,6 +55,7 @@ function metaLiteral(def: LanguageDef): string {
     // downloading alongside the language's data chunk instead of after it.
     shikiLang: def.shikiLang,
   }
+  if (def.aliases) meta.aliases = def.aliases
   if (def.popularity !== undefined) meta.popularity = def.popularity
   return JSON.stringify(meta)
 }

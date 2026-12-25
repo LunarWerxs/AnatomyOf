@@ -7,6 +7,7 @@ export const r: LanguageDef = {
   titleWord: 'R',
   article: 'an',
   extensions: ['.r', '.R'],
+  aliases: ['rlang'],
   accentHex: '#276dc3',
   officialUrl: 'https://www.r-project.org/',
   shikiLang: 'r',
@@ -67,7 +68,7 @@ export const r: LanguageDef = {
       title: 'Control flow (loop)',
       body: 'Repeats code with `for`, `while`, or `repeat`.',
       details:
-        '`for (col in names(df)) { ... }` iterates directly over the elements of a vector or list (here, the column names of a data frame) rather than counting indices. `while` repeats as long as a condition holds, and `repeat` loops until an explicit `break`.\n\nLoops are the readable choice for side effects like printing, but R rewards vectorizing numeric work instead: functions like `sapply()`, `vapply()`, and `Map()` apply a function across a vector without an explicit loop, and usually run faster because they avoid growing an R-level object one iteration at a time.',
+        '`for (col in names(df)) { ... }` iterates directly over the elements of a vector or list (here, the column names of a data frame) rather than counting indices. `while` repeats as long as a condition holds, and `repeat` loops until an explicit `break`.\n\nLoops are the readable choice for side effects like printing, but R rewards vectorizing numeric work instead: functions like `sapply()`, `vapply()`, and `Map()` apply a function across a vector without an explicit loop and collect the results for you. They still loop inside, so the real speed comes from vectorized operations like `x * 2`.',
       learnMore: 'https://stat.ethz.ch/R-manual/R-devel/library/base/html/Control.html',
       color: 'red',
       side: 'left',

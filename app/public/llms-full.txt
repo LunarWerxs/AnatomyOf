@@ -1,6 +1,6 @@
 # AnatomyOf: full brief for AI agents and answer engines
 
-Last updated: 2026-12-19
+Last updated: {{DATE}}
 Canonical URL: https://anatomyof.lunarwerx.com/
 Source code: https://github.com/LunarWerxs/AnatomyOf
 License: MIT (free and open source)
@@ -28,10 +28,10 @@ CI pipeline, and a GitHub contribution.
 
 ## Scope, in numbers
 
-- 48 programming languages covered, from mainstream picks (Python, Rust, TypeScript,
+- {{LANGUAGES}} programming languages covered, from mainstream picks (Python, Rust, TypeScript,
   JavaScript, Go, Java, C, C++, C#, Swift, Kotlin) to rarer ones (Ada, Prolog, COBOL,
   GML, WebAssembly, Fortran, Erlang, Nim, Zig, Solidity, and more).
-- 7 concept pages applying the same annotated format to non-code artifacts: website,
+- {{CONCEPTS}} concept pages applying the same annotated format to non-code artifacts: website,
   settings screen, mobile app, dashboard, email, CI pipeline, GitHub contribution.
 - Every language ships two example variants: minimal and verbose, each independently
   deep-linkable.
@@ -74,9 +74,12 @@ See /pricing.md for the machine-readable version.
 
 AnatomyOf uses no cookies. Unless Do Not Track or Global Privacy Control is enabled,
 on page load the site sends one anonymous visit ping per session to LunarWerx's own
-endpoint (studio.connectionsapi.com) using a random visitor id kept in localStorage
-(which becomes a coarse daily-uniques count with 90-day retention), and loads the
-cookieless ARGUS analytics pixel (analytics.connectionsapi.com/pixel.js?v=2).
+endpoint (studio.connectionsapi.com) and loads the
+cookieless ARGUS analytics pixel (analytics.connectionsapi.com/pixel.js?v=2). The ping
+carries a random visitor id kept in localStorage, the browser language, the time zone, the
+site you came from (never the page), and whether this is a first visit. The server adds a
+coarse country, and it becomes a daily-uniques count with 90-day retention. Copies of the
+site served from any other address send nothing.
 
 ## FAQ
 
@@ -90,7 +93,7 @@ A: Yes. MIT-licensed, entire codebase public on GitHub at github.com/LunarWerxs/
 Anyone can fork it, add a language, or self-host their own copy.
 
 Q: How many languages does AnatomyOf cover?
-A: 48 programming languages plus 7 concept pages that apply the same annotated-tour
+A: {{LANGUAGES}} programming languages plus {{CONCEPTS}} concept pages that apply the same annotated-tour
 format to non-code artifacts.
 
 Q: Does AnatomyOf track visitors or use cookies?

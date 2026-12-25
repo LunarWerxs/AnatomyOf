@@ -20,12 +20,8 @@
  *
  *   bun run check:examples
  */
-import { loaders } from '../src/data/catalog.generated'
 import { visualRefs } from '../src/lib/visual'
-
-// The browser `languages` export is now lightweight metadata; load the FULL definitions
-// (annotations + examples) via the generated loaders so this data lint can inspect them.
-const languages = await Promise.all(Object.values(loaders).map((load) => load()))
+import { defs as languages } from './defs'
 
 type Finding = { entry: string; where: string; detail: string }
 const findings: Finding[] = []

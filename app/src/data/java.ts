@@ -37,7 +37,7 @@ export const java: LanguageDef = {
       title: 'Javadoc comment',
       body: 'Documentation for classes, methods, and fields (`/** ... */`).',
       details:
-        "A comment opened with `/**` (two asterisks, not one) is a Javadoc comment. Placed directly above a class, method, or field with no blank line in between, it becomes that member's official documentation, extracted by the `javadoc` tool into browsable HTML pages like the ones at docs.oracle.com.\n\nTags such as `@param`, `@return`, and `@throws` document a method's parameters, return value, and exceptions in a structured way that IDEs also read to power autocomplete tooltips. An ordinary `/* ... */` block comment (single leading asterisk) compiles identically but is invisible to `javadoc`.",
+        "A comment opened with `/**` (two asterisks, not one) is a Javadoc comment. Placed directly above a class, method, or field, it becomes that member's official documentation, extracted by the `javadoc` tool into browsable HTML pages like the ones at docs.oracle.com.\n\nTags such as `@param`, `@return`, and `@throws` document a method's parameters, return value, and exceptions in a structured way that IDEs also read to power autocomplete tooltips. An ordinary `/* ... */` block comment (single leading asterisk) compiles identically but is invisible to `javadoc`.",
       learnMore: 'https://docs.oracle.com/en/java/javase/26/javadoc/javadoc-tool.html',
       color: 'purple',
       side: 'right',
@@ -87,7 +87,7 @@ export const java: LanguageDef = {
       title: 'Main method',
       body: 'The entry point for a Java application (`public static void main(String[] args)`).',
       details:
-        'The JVM starts a program by looking for exactly this signature: `public static void main(String[] args)`. Every keyword is load-bearing. `public` so the JVM launcher can reach it from outside the class, `static` so it can be invoked without first constructing an instance, `void` because it returns nothing to the operating system beyond its exit code, and `String[] args` to receive command-line arguments.\n\nBefore any of this runs, the source file is compiled by `javac` into platform-independent bytecode (a `.class` file), which the JVM then interprets or JIT-compiles at runtime: the basis of Java\'s "write once, run anywhere" promise. A program can technically define `main` in more than one class, but only the class named on the command line (or in the JAR manifest) is used as the entry point.',
+        'The classic entry point the JVM looks for is `public static void main(String[] args)`. Java 25 also accepts instance and no-argument `main` methods, but in the classic form every keyword is load-bearing. `public` so the JVM launcher can reach it from outside the class, `static` so it can be invoked without first constructing an instance, `void` because it returns nothing to the operating system beyond its exit code, and `String[] args` to receive command-line arguments.\n\nBefore any of this runs, the source file is compiled by `javac` into platform-independent bytecode (a `.class` file), which the JVM then interprets or JIT-compiles at runtime: the basis of Java\'s "write once, run anywhere" promise. A program can technically define `main` in more than one class, but only the class named on the command line (or in the JAR manifest) is used as the entry point.',
       learnMore: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.1.4',
       color: 'red',
       side: 'right',

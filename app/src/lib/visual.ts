@@ -34,6 +34,8 @@ const NODE_PAD = 12
 const TITLE_H = 18
 const SUB_H = 15
 const ROW_H = 17
+/** rowYs are text baselines, this far below the top of the row, clear of the line above it. */
+const ROW_BASELINE = 11
 /** Stacked cards in a zone that arrows run between need room for the labels. */
 const NODE_GAP_LINKED = 104
 const NODE_GAP_CARD = 26
@@ -134,7 +136,7 @@ export function layoutTopology(panel: TopologyPanel): TopologyLayout {
     let y = zoneY + (zoneH - contentHeights[i]) / 2
     for (const node of zone.nodes) {
       const h = nodeHeight(node)
-      const rowTop = y + NODE_PAD + TITLE_H + (node.sub ? SUB_H : 0) + 6
+      const rowTop = y + NODE_PAD + TITLE_H + (node.sub ? SUB_H : 0) + 6 + ROW_BASELINE
       nodes.push({
         ...node,
         zone: i,

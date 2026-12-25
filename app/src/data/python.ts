@@ -7,6 +7,7 @@ export const python: LanguageDef = {
   titleWord: 'Python',
   article: 'a',
   extensions: ['.py'],
+  aliases: ['python3'],
   accentHex: '#3776ab',
   officialUrl: 'https://www.python.org/',
   shikiLang: 'python',

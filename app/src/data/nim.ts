@@ -37,7 +37,7 @@ export const nim: LanguageDef = {
       title: 'Import statement',
       body: 'Brings in modules from the standard library or third-party packages.',
       details:
-        '`import std/strutils` pulls in a standard library module, exposing its public procs, types, and templates in the current scope. The `std/` prefix explicitly names the standard library, which disambiguates it from a same-named package a project might install via Nimble.\n\nMultiple modules can be imported on one line (`import std/[strutils, sequtils]`), and `import foo except bar` or `from foo import only: bar` let you control exactly what enters scope, which keeps large programs from drowning in identifier collisions.',
+        '`import std/strutils` pulls in a standard library module, exposing its public procs, types, and templates in the current scope. The `std/` prefix explicitly names the standard library, which disambiguates it from a same-named package a project might install via Nimble.\n\nMultiple modules can be imported on one line (`import std/[strutils, sequtils]`), and `import foo except bar` or `from foo import bar` let you control exactly what enters scope, which keeps large programs from drowning in identifier collisions.',
       learnMore: 'https://nim-lang.org/docs/manual.html#modules',
       color: 'blue',
       side: 'right',
@@ -107,7 +107,7 @@ export const nim: LanguageDef = {
       title: 'Procedure call',
       body: 'Executes a previously defined procedure.',
       details:
-        '`greet(alice)` calls the `greet` proc with `alice` as its argument, using ordinary function-call syntax. Nim also supports method-call syntax -- `alice.greet()` -- for the exact same call, and the two forms are freely interchangeable, which is why Nim code reads comfortably in both a functional and an object-oriented style.\n\nFor a proc taking no arguments, the parentheses are optional at the call site (`doStuff` and `doStuff()` are equivalent), which occasionally makes a bare identifier and a zero-argument call visually indistinguishable -- context, and the compiler, sort it out.',
+        '`greet(alice)` calls the `greet` proc with `alice` as its argument, using ordinary function-call syntax. Nim also supports method-call syntax -- `alice.greet()` -- for the exact same call, and the two forms are freely interchangeable, which is why Nim code reads comfortably in both a functional and an object-oriented style.\n\nWith method-call syntax the parentheses can be dropped (`items.len`), but a standalone proc with no arguments needs them: `doStuff()` calls it, while a bare `doStuff` is the proc itself as a value -- the compiler will not run it for you.',
       learnMore: 'https://nim-lang.org/docs/manual.html#procedures-method-call-syntax',
       color: 'rose',
       side: 'right',

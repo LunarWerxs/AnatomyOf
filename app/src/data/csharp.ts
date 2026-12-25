@@ -7,6 +7,7 @@ export const csharp: LanguageDef = {
   titleWord: 'C#',
   article: 'a',
   extensions: ['.cs'],
+  aliases: ['c sharp', 'dotnet'],
   accentHex: '#68217a',
   officialUrl: 'https://learn.microsoft.com/en-us/dotnet/csharp/',
   shikiLang: 'csharp',
@@ -102,7 +103,7 @@ export const csharp: LanguageDef = {
       title: 'Control flow (loop)',
       body: 'Executes code repeatedly (e.g., `for`, `while`, `foreach`).',
       details:
-        "The classic three-clause `for (int i = 0; i < 3; i++) { ... }` declares a loop variable, a continuation condition checked before each pass, and an update executed after each pass. C# also has `while` (checked up front), `do...while` (checked after the first pass), and `foreach`, which iterates directly over any `IEnumerable<T>` without manual indexing.\n\n`break` exits the nearest loop immediately, and `continue` skips straight to the next iteration's check. `foreach` is idiomatic for collections since it also disposes iterator resources correctly when the sequence implements `IDisposable`.",
+        "The classic three-clause `for (int i = 0; i < 3; i++) { ... }` declares a loop variable, a continuation condition checked before each pass, and an update executed after each pass. C# also has `while` (checked up front), `do...while` (checked after the first pass), and `foreach`, which iterates directly over any `IEnumerable<T>` without manual indexing.\n\n`break` exits the nearest loop immediately, and `continue` skips straight to the next iteration's check. `foreach` is idiomatic for collections since it also disposes the enumerator for you when that implements `IDisposable`.",
       learnMore:
         'https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/iteration-statements',
       color: 'amber',
@@ -135,7 +136,7 @@ export const csharp: LanguageDef = {
       title: 'String interpolation',
       body: 'Embeds expressions directly inside a string with `$"..."`.',
       details:
-        'Prefixing a string literal with `$`, as in `$"Counter value: {_counter}"`, lets any expression inside `{ }` be evaluated and formatted into the resulting string at that position. It compiles down to a call to `string.Format` (or, for simple cases, direct string concatenation), but reads far more clearly than either.\n\nInterpolated strings can include format specifiers, e.g. `{price:C}` for currency, and can be combined with verbatim strings as `$@"..."` to also disable escape-sequence processing for things like file paths.',
+        'Prefixing a string literal with `$`, as in `$"Counter value: {_counter}"`, lets any expression inside `{ }` be evaluated and formatted into the resulting string at that position. Since C# 10 and .NET 6 it normally compiles to an interpolated string handler (or, for simple cases, direct string concatenation), but reads far more clearly than writing that by hand.\n\nInterpolated strings can include format specifiers, e.g. `{price:C}` for currency, and can be combined with verbatim strings as `$@"..."` to also disable escape-sequence processing for things like file paths.',
       learnMore:
         'https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/tokens/interpolated',
       color: 'blue',
@@ -184,7 +185,7 @@ export const csharp: LanguageDef = {
       { code: 'namespace CSharpAnatomyDemo', refs: ['namespace'] },
       { code: '{', refs: ['namespace'] },
       {
-        code: '    /// <summary>\n    /// This is an XML documentation comment for the class.\n    /// Four slashes deep and still not a joke -- IntelliSense reads these.\n    /// </summary>',
+        code: '    /// <summary>\n    /// This is an XML documentation comment for the class.\n    /// Three slashes deep and still not a joke -- IntelliSense reads these.\n    /// </summary>',
         refs: ['xmldoc'],
       },
       { code: '    public class Program // Class definition', refs: ['class'] },
@@ -199,7 +200,7 @@ export const csharp: LanguageDef = {
       { code: '        static void Main(string[] args)', refs: ['main-method'] },
       { code: '        {', refs: ['main-method'] },
       {
-        code: '            Console.WriteLine("Hello, C# World!"); // Method call, nine keystrokes shorter than Java\'s System.out.println',
+        code: '            Console.WriteLine("Hello, C# World!"); // Method call, one keystroke shorter than Java\'s System.out.println',
         refs: ['main-method', 'method-call'],
       },
       { code: '', refs: ['main-method'] },

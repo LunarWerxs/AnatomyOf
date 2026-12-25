@@ -1,0 +1,65 @@
+name: Examples
+
+# Every tour teaches from a file that is shown as real code, so each one goes past its language's
+# own compiler or parser (app/scripts/compile-examples.sh). Separate from CI because it installs
+# some forty toolchains: it runs when a tour changes, monthly to notice a language moving on, and
+# on demand. It gates nothing by itself.
+
+on:
+  pull_request:
+    paths: ['app/src/data/**', 'app/scripts/compile-examples.sh', '.github/workflows/examples.yml']
+  schedule:
+    - cron: '17 6 1 * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    timeout-minutes: 45
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.5.0
+
+      # The rest (Go, Rust, Java, Kotlin, Swift, .NET, PHP, Ruby, Julia, Docker) is on the runner.
+      - name: Install toolchains
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnat nasm gawk gnucobol sbcl erlang elixir gfortran lua5.4 nim \
+            ocaml ocaml-findlib fp-compiler swi-prolog r-base-core wabt ghc
+          pip install --break-system-packages --quiet ziglang==0.16.0 pyyaml
+
+      - name: Install dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
+
+      - name: Compile the examples
+        working-directory: app
+        run: bun run check:compile
+
+  compile-objectivec:
+    timeout-minutes: 15
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Install dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
+
+      - name: Compile the example
+        working-directory: app
+        run: ONLY=objectivec bun run check:compile

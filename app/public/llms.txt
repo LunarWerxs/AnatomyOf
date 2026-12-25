@@ -25,7 +25,7 @@ Yes. AnatomyOf is free and open source under the MIT License, with the full sour
 Dozens, ranging from mainstream ones like Python and Rust to Ada, Prolog, COBOL, GML, and WebAssembly. Alongside the real languages, concept pages dissect the structural anatomy of a website, a settings screen, a mobile app, a dashboard, an email, a CI pipeline, and a GitHub contribution.
 
 ### Does AnatomyOf track me?
-It uses no cookies. Unless Do Not Track or Global Privacy Control is enabled, it sends one anonymous visit ping per session to `studio.connectionsapi.com` and loads the cookieless ARGUS analytics pixel from `analytics.connectionsapi.com`.
+It uses no cookies. Unless Do Not Track or Global Privacy Control is enabled, it sends one anonymous visit ping per session to `studio.connectionsapi.com` (a random visitor id kept in localStorage, the browser language, the time zone, the site you came from, and whether this is a first visit) and loads the cookieless ARGUS analytics pixel from `analytics.connectionsapi.com`.
 
 ### Can I link someone straight to one language?
 Yes. Every language and variant has its own deep-linkable URL, in the shape `/python/verbose`, one real page per language, so a link opens exactly the file and the verbosity level you were looking at rather than the front page.

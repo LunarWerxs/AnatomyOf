@@ -27,7 +27,7 @@ export const perl: LanguageDef = {
       title: 'Pragma/Module (use)',
       body: 'Loads pragmas or modules for compile-time hints and features.',
       details:
-        '`use` runs at compile time and can load two kinds of things: pragmas, which are special modules like `strict` and `warnings` that change how the compiler behaves, and ordinary modules such as `List::Util` that export subroutines or classes into the current namespace. `use strict` forbids symbolic references and bareword filehandles and, most usefully, requires every variable to be declared with `my`, catching typos that would otherwise silently create new globals.\n\n`use warnings` turns on a large family of diagnostics for questionable constructs (uninitialized values, numeric comparisons on strings, and more) without making them fatal. The two are almost always paired at the top of every Perl file written after 1999, to the point that omitting them is treated as a code smell by every style guide and linter (`perlcritic`) in the ecosystem.',
+        '`use` runs at compile time and can load two kinds of things: pragmas, which are special modules like `strict` and `warnings` that change how the compiler behaves, and ordinary modules such as `List::Util` that export subroutines or classes into the current namespace. `use strict` forbids symbolic references and stray barewords and, most usefully, requires every variable to be declared with `my`, catching typos that would otherwise silently create new globals.\n\n`use warnings` turns on a large family of diagnostics for questionable constructs (uninitialized values, numeric comparisons on strings, and more) without making them fatal. The two are almost always paired at the top of every Perl file written after 1999, to the point that omitting them is treated as a code smell by every style guide and linter (`perlcritic`) in the ecosystem.',
       learnMore: 'https://perldoc.perl.org/functions/use',
       color: 'blue',
       side: 'right',
@@ -97,7 +97,7 @@ export const perl: LanguageDef = {
       title: 'Subroutine Call',
       body: 'Executes a subroutine.',
       details:
-        "Calling a subroutine by its bare name, `say_hello($target);`, passes the argument list into the callee's `@_`. Perl also permits calling with an explicit `&` sigil (`&say_hello($target)`), an older style now mostly seen when a sub deliberately wants to see the caller's own `@_` rather than a fresh copy, a corner of the language most style guides steer new code away from.\n\nBecause subroutines are ordinary package-scoped names, a call must textually follow the `sub` definition unless the sub was pre-declared or the whole file is compiled before execution begins (which, in practice, it is. Perl compiles the entire file before running any of it, so calling a sub defined later in the same file works fine).",
+        "Calling a subroutine by its bare name, `say_hello($target);`, passes the argument list into the callee's `@_`. Perl also permits calling with an explicit `&` sigil (`&say_hello($target)`), an older style that skips prototype checks. Written without parentheses, `&say_hello;` hands the callee the caller's own `@_`, a corner of the language most style guides steer new code away from.\n\nBecause subroutines are ordinary package-scoped names, a call must textually follow the `sub` definition unless the sub was pre-declared or the whole file is compiled before execution begins (which, in practice, it is. Perl compiles the entire file before running any of it, so calling a sub defined later in the same file works fine).",
       learnMore: 'https://perldoc.perl.org/perlsub#Subroutines',
       color: 'orange',
       side: 'left',
@@ -117,7 +117,7 @@ export const perl: LanguageDef = {
       title: 'Control Flow (Conditional)',
       body: 'Executes code based on a condition (`if`, `elsif`, `else`, `unless`).',
       details:
-        "`if`/`elsif`/`else` branch on truthiness; Perl treats `0`, `''`, `'0'`, and `undef` as false, and essentially everything else (including the string `\"0.0\"`) as true, which is a famous gotcha for anyone coming from a language with cleaner falsy rules. `unless` is `if`'s photographic negative, reading naturally for guard clauses like `unless ($debug) { ... }`.\n\nPerl also offers statement modifiers that put the condition after the action, so `print \"even\\n\" if $num % 2 == 0;` says the same thing as a full `if` block in a single terse line. A construct that shows up constantly in idiomatic Perl and famously nowhere else.",
+        "`if`/`elsif`/`else` branch on truthiness; Perl treats `0`, `''`, `'0'`, and `undef` as false, and essentially everything else (including the string `\"0.0\"`) as true, which is a famous gotcha for anyone coming from a language with cleaner falsy rules. `unless` is `if`'s photographic negative, reading naturally for guard clauses like `unless ($debug) { ... }`.\n\nPerl also offers statement modifiers that put the condition after the action, so `print \"even\\n\" if $num % 2 == 0;` says the same thing as a full `if` block in a single terse line. A construct that shows up constantly in idiomatic Perl, and one Ruby happily borrowed.",
       learnMore: 'https://perldoc.perl.org/perlsyn#Statement-Modifiers',
       color: 'sky',
       side: 'right',

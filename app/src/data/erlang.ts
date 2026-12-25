@@ -37,7 +37,7 @@ export const erlang: LanguageDef = {
       title: 'Comment',
       body: 'Starts with `%`, ignored by the compiler.',
       details:
-        "A `%` marks the rest of the line as a comment; there is no block-comment syntax, so multi-line explanations just stack single-line comments. By convention `%%` is used for comments documenting a whole section or function, while a lone `%` trails an individual line -- a style convention, not a compiler rule.\n\nErlang has no docstrings built into the language the way some newer BEAM languages do, so comments (plus tools like EDoc) are the traditional way to document a module's intent.",
+        "A `%` marks the rest of the line as a comment; there is no block-comment syntax, so multi-line explanations just stack single-line comments. By convention `%%` is used for comments documenting a whole section or function, while a lone `%` trails an individual line -- a style convention, not a compiler rule.\n\nSince OTP 27, `-moduledoc` and `-doc` attributes hold real documentation, but comments (plus tools like EDoc) are the traditional way to document a module's intent.",
       learnMore: 'https://www.erlang.org/doc/system/reference_manual.html',
       color: 'slate',
       side: 'right',
@@ -117,7 +117,7 @@ export const erlang: LanguageDef = {
       title: 'List comprehension',
       body: 'Concise syntax for creating lists based on existing lists.',
       details:
-        '`[X || X <- List, is_number(X)]` reads as "the list of `X` such that `X` is drawn from `List` and `is_number(X)` holds." The part after `<-` is a generator, and any comma-separated expressions after it are filters that must evaluate truthy for that element to be kept -- here, quietly dropping anything that snuck into the list without being a number.\n\nComprehensions can chain multiple generators to produce combinations (handy for building all pairs from two lists) and are typically far more concise than the equivalent hand-written recursive function, without sacrificing Erlang\'s purely functional, no-mutation style.',
+        '`[X || X <- List, is_number(X)]` reads as "the list of `X` such that `X` is drawn from `List` and `is_number(X)` holds." The part after `<-` is a generator, and any comma-separated expressions after it are filters that must evaluate to `true` for that element to be kept -- here, quietly dropping anything that snuck into the list without being a number.\n\nComprehensions can chain multiple generators to produce combinations (handy for building all pairs from two lists) and are typically far more concise than the equivalent hand-written recursive function, without sacrificing Erlang\'s purely functional, no-mutation style.',
       learnMore: 'https://www.erlang.org/doc/system/list_comprehensions.html',
       color: 'indigo',
       side: 'left',

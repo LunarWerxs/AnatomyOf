@@ -16,11 +16,14 @@ import { prefersReducedMotion } from '../lib/reduced-motion'
  * `wrapper` is the overflow container; `content` is its inner element that actually
  * holds the scrollable content (kept persistent so Lenis has a stable target even
  * while a language's view is still loading).
+ *
+ * Returns `scrollTo`, a jump that Lenis knows about: writing scrollTop behind its back while a
+ * wheel glide is running would be undone on the next frame.
  */
 export function useSmoothScroll(
   wrapper: Ref<HTMLElement | null>,
   content: Ref<HTMLElement | null>,
-) {
+): { scrollTo: (top: number) => void } {
   let lenis: InstanceType<typeof import('lenis').default> | null = null
   let rafId = 0
   let disposed = false
@@ -89,4 +92,13 @@ export function useSmoothScroll(
     lenis?.destroy()
     lenis = null
   })
+
+  function scrollTo(top: number) {
+    // Lenis clamps to the height it last measured, which a page swap has just changed.
+    lenis?.resize()
+    lenis?.scrollTo(top, { immediate: true, force: true })
+    if (wrapper.value) wrapper.value.scrollTop = top
+  }
+
+  return { scrollTo }
 }

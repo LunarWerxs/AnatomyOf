@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { BundledLanguage, ThemedToken } from 'shiki'
+import type { ThemedToken } from 'shiki'
 import { shallowRef, watch } from 'vue'
-import { CODE_THEME, getHighlighter } from '../lib/highlighter'
+import { highlight } from '../lib/highlighter'
 import { peekPrebuiltTokens, prebuiltTokens } from '../lib/prebuilt-tokens'
 
 const props = defineProps<{
@@ -30,12 +30,8 @@ watch(
         if (text === props.text && lang === props.lang) tokens.value = prebuilt[0] ?? null
         return
       }
-      const highlighter = await getHighlighter(lang, CODE_THEME)
-      const result = highlighter.codeToTokens(text, {
-        lang: lang as BundledLanguage,
-        theme: CODE_THEME,
-      })
-      if (text === props.text && lang === props.lang) tokens.value = result.tokens[0] ?? null
+      const lines = await highlight(text, lang)
+      if (text === props.text && lang === props.lang) tokens.value = lines[0] ?? null
     } catch {
       if (text === props.text && lang === props.lang) tokens.value = null
     }

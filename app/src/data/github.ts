@@ -12,6 +12,7 @@ export const github: LanguageDef = {
   titleNoun: 'contribution',
   article: 'a',
   extensions: ['.sh'],
+  aliases: ['git', 'pull request'],
   accentHex: '#8250df',
   officialUrl: 'https://docs.github.com/en/get-started/using-github/github-flow',
   shikiLang: 'bash',
@@ -76,7 +77,7 @@ export const github: LanguageDef = {
       title: 'Merge conflict',
       body: 'Two people changed the same lines, so git stops and asks you.',
       details:
-        'Git merges by comparing changes rather than files, and it resolves the overwhelming majority of them without help. A conflict happens only when two branches changed the same lines of the same file, because there is no rule that says whose version wins. Git marks the spot with `<<<<<<<`, `=======`, and `>>>>>>>` and stops.\n\nResolving one is manual and unglamorous: open the file, decide what the code should actually say, delete the markers, `git add` the file, and finish with `git merge --continue`. A conflict is not an error or a sign anyone did anything wrong. It is git refusing to guess.',
+        'Git merges by comparing changes rather than files, and it resolves the overwhelming majority of them without help. A conflict happens when two branches made changes git cannot reconcile, usually to the same lines of the same file (editing a file the other side deleted does it too), because there is no rule that says whose version wins. Git marks the spot with `<<<<<<<`, `=======`, and `>>>>>>>` and stops.\n\nResolving one is manual and unglamorous: open the file, decide what the code should actually say, delete the markers, `git add` the file, and finish with `git merge --continue`. A conflict is not an error or a sign anyone did anything wrong. It is git refusing to guess.',
       learnMore:
         'https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts',
       color: 'red',
@@ -150,7 +151,7 @@ export const github: LanguageDef = {
       title: 'Review',
       body: 'A human reads the diff and approves, comments, or requests changes.',
       details:
-        'A review is a bundle of comments plus one of three verdicts: approve, comment, or request changes. Comments can be anchored to individual lines of the diff, and "request changes" blocks the merge until the reviewer clears it, so it is a genuine gate rather than an opinion.\n\nReview is the reason pull requests exist. It is also where "LGTM" (looks good to me) comes from, and where the well-known asymmetry lives: a one-line change gets nine comments about naming, while a two-thousand-line refactor gets approved in forty seconds.',
+        'A review is a bundle of comments plus one of three verdicts: approve, comment, or request changes. Comments can be anchored to individual lines of the diff, and where the repository requires reviews, "request changes" blocks the merge until the reviewer clears it, so it can be a genuine gate rather than an opinion.\n\nReview is the reason pull requests exist. It is also where "LGTM" (looks good to me) comes from, and where the well-known asymmetry lives: a one-line change gets nine comments about naming, while a two-thousand-line refactor gets approved in forty seconds.',
       learnMore:
         'https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews',
       color: 'blue',
@@ -161,7 +162,7 @@ export const github: LanguageDef = {
       title: 'Merge',
       body: 'Combine the branch into the target. Three strategies, one result.',
       details:
-        'A **merge commit** keeps every commit on the branch and adds one more that joins the two histories, preserving exactly what happened. **Squash** flattens the whole branch into a single new commit on the target, so `main` reads as one tidy change per pull request. **Rebase** replays each commit onto the tip of the target, giving a straight line with no merge commit at all.\n\nGitHub offers all three and starts you on the merge commit; plenty of projects switch to squash because it makes `main` readable and makes reverting a whole feature a one-command job. Whichever you pick, deleting the branch afterwards is safe: the commits now live in the target branch, and the branch name was only ever a pointer.',
+        'A **merge commit** keeps every commit on the branch and adds one more that joins the two histories, preserving exactly what happened. **Squash** flattens the whole branch into a single new commit on the target, so `main` reads as one tidy change per pull request. **Rebase** replays each commit onto the tip of the target, giving a straight line with no merge commit at all.\n\nGitHub offers all three and starts you on the merge commit; plenty of projects switch to squash because it makes `main` readable and makes reverting a whole feature a one-command job. Whichever you pick, deleting the branch afterwards is safe: the changes now live in the target branch (under new commit hashes after a squash or rebase), and the branch name was only ever a pointer.',
       learnMore:
         'https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github',
       color: 'green',
@@ -185,13 +186,13 @@ export const github: LanguageDef = {
               {
                 id: 'upstream',
                 ref: 'repository',
-                title: 'octocat/hello-world',
+                title: 'your-org/your-project',
                 sub: 'the original, you cannot push here',
               },
               {
                 id: 'fork',
                 ref: 'fork',
-                title: 'you/hello-world',
+                title: 'you/your-project',
                 sub: 'your copy, you own it',
               },
             ],
@@ -203,7 +204,7 @@ export const github: LanguageDef = {
               {
                 id: 'clone',
                 ref: 'clone',
-                title: '~/code/hello-world',
+                title: '~/code/your-project',
                 sub: 'every commit, offline',
                 rows: [{ label: '.git/' }, { label: 'README.md' }],
               },
@@ -259,8 +260,8 @@ export const github: LanguageDef = {
     minimal: [
       { code: '# The everyday loop, in a repo you can already push to.', refs: ['repository'] },
       { code: '' },
-      { code: 'git clone https://github.com/octocat/hello-world.git', refs: ['clone'] },
-      { code: 'cd hello-world', refs: ['clone'] },
+      { code: 'git clone https://github.com/your-org/your-project.git', refs: ['clone'] },
+      { code: 'cd your-project', refs: ['clone'] },
       { code: '' },
       { code: '# A branch is just a name. Making one is instant.', refs: ['branch'] },
       { code: 'git switch -c fix/readme-typo', refs: ['branch'] },
@@ -285,8 +286,8 @@ export const github: LanguageDef = {
       },
       { code: '' },
       { code: '# 1. Fork: your own copy of their repo, on their servers.', refs: ['fork'] },
-      { code: 'gh repo fork octocat/hello-world --clone', refs: ['fork', 'clone'] },
-      { code: 'cd hello-world', refs: ['clone'] },
+      { code: 'gh repo fork your-org/your-project --clone', refs: ['fork', 'clone'] },
+      { code: 'cd your-project', refs: ['clone'] },
       { code: '' },
       {
         code: '# 2. Remotes are nicknames for URLs. gh set both of these up:\n#      origin   -> your fork      (you can push here)\n#      upstream -> the original   (you cannot)',
@@ -300,7 +301,7 @@ export const github: LanguageDef = {
       { code: 'git merge upstream/main', refs: ['sync', 'merge'] },
       { code: '' },
       {
-        code: '# If you both edited the same lines, git stops rather than guess.\n# Edit the file, remove the <<<<<<< markers, then:',
+        code: '# If you both edited the same lines, git stops rather than guess.\n# Only if there was a conflict: edit the file, remove the\n# <<<<<<< markers, then:',
         refs: ['conflict'],
       },
       { code: 'git add README.md && git merge --continue', refs: ['conflict', 'stage'] },
@@ -333,7 +334,7 @@ export const github: LanguageDef = {
         refs: ['pull-request'],
       },
       {
-        code: 'gh pr create \\\n  --repo octocat/hello-world \\\n  --base main \\\n  --title "Fix README typo" \\\n  --body "One character. Deeply satisfying."',
+        code: 'gh pr create \\\n  --repo your-org/your-project \\\n  --base main \\\n  --title "Fix README typo" \\\n  --body "One character. Deeply satisfying."',
         refs: ['pull-request'],
       },
       { code: '' },
@@ -341,13 +342,13 @@ export const github: LanguageDef = {
       { code: 'gh pr checks --watch', refs: ['checks'] },
       { code: '' },
       {
-        code: '# 9. Review: nine comments on one line, or "LGTM" on two thousand.',
+        code: '# 9. Review: a maintainer runs this, you cannot approve your own PR.\n#    Nine comments on one line, or "LGTM" on two thousand.',
         refs: ['review'],
       },
       { code: 'gh pr review 42 --approve --body "LGTM"', refs: ['review'] },
       { code: '' },
       {
-        code: '# 10. Merge. --squash flattens the branch to one commit on main.',
+        code: '# 10. Merge, also a maintainer. --squash flattens the branch to\n#     one commit on main.',
         refs: ['merge'],
       },
       { code: 'gh pr merge 42 --squash --delete-branch', refs: ['merge', 'branch'] },

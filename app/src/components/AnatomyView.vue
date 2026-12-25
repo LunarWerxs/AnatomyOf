@@ -3,17 +3,20 @@ import { ChevronDown, ExternalLink } from 'lucide-vue-next'
 import { ToggleGroupItem, ToggleGroupRoot } from 'reka-ui'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { buildAnatomy, buildMockupAnatomy, buildVisualAnatomy } from '../lib/anatomy'
-import { splitInline } from '../lib/inline'
+import { loadMockupPanel } from '../lib/load-view'
+import { titleColors } from '../lib/page-meta'
+import { SITE_DATE } from '../lib/site-date'
 import type { LanguageDef, ViewVariant } from '../lib/types'
 import AnnotationCard from './AnnotationCard.vue'
 import AnnotationDialog from './AnnotationDialog.vue'
 import CodePanel from './CodePanel.vue'
 import ConnectorLayer from './ConnectorLayer.vue'
+import InlineText from './InlineText.vue'
 import VisualPanel from './VisualPanel.vue'
 
 // Only the five concept pages render a mockup, but the panel bundles all five
 // of them, so it loads on demand instead of riding along on every language page.
-const MockupPanel = defineAsyncComponent(() => import('./MockupPanel.vue'))
+const MockupPanel = defineAsyncComponent(loadMockupPanel)
 
 const props = defineProps<{ language: LanguageDef; variant: ViewVariant }>()
 
@@ -39,10 +42,36 @@ const resolved = computed(() => {
 const panelKey = computed(() => `${props.language.id}:${props.variant}`)
 const fileName = computed(() => `example${props.language.extensions[0]}`)
 const titleNoun = computed(() => props.language.titleNoun ?? 'file')
+// The link's icon sits in this same space (its negative margin), so it leaves no gap while hidden.
 // Leading space baked in, a whitespace-only text node between </a> and the
 // noun gets trimmed by Vue's template compiler, producing "Bashfile".
 const nounSuffix = computed(() => (titleNoun.value ? ` ${titleNoun.value}` : ''))
-const noteSegments = computed(() => splitInline(props.language.note))
+const titleStyle = computed(() => {
+  const { light, dark } = titleColors(props.language.accentHex)
+  return { '--title-light': light, '--title-dark': dark }
+})
+
+/**
+ * When the callouts stand beside the panel instead of under it. Code is readable at a laptop's
+ * width (long lines scroll). A diagram is drawn 760px wide and its labels shrink with it, so it
+ * keeps the whole page until there is room for both. Written out in full because Tailwind only
+ * finds whole class names; ConnectorLayer needs no breakpoint, it looks at where the cards are.
+ */
+const columns = computed(() =>
+  isVisual.value
+    ? {
+        grid: 'min-[100rem]:grid-cols-[minmax(12.5rem,1fr)_minmax(0,4fr)_minmax(12.5rem,1fr)] min-[100rem]:gap-x-10',
+        panel: 'min-[100rem]:order-2',
+        left: 'min-[100rem]:order-1',
+        cards: 'min-[100rem]:sticky min-[100rem]:top-8 min-[100rem]:self-start min-[100rem]:pt-10',
+      }
+    : {
+        grid: 'xl:grid-cols-[minmax(13rem,1fr)_minmax(0,3fr)_minmax(13rem,1fr)] xl:gap-x-12',
+        panel: 'xl:order-2',
+        left: 'xl:order-1',
+        cards: 'xl:sticky xl:top-8 xl:self-start xl:pt-10',
+      },
+)
 
 const hoveredId = ref<string | null>(null)
 const dialogId = ref<string | null>(null)
@@ -69,10 +98,7 @@ function onCodeRendered() {
   layoutKey.value++
 }
 
-// On touch devices there is no hover, so tapping a part of the code/mockup
-// pins its descriptor open (like a hover) rather than opening the modal; the
-// modal is reserved for tapping the descriptor card itself. On pointer devices
-// clicking a part opens the modal directly.
+// On touch devices there is no hover, so a tap stands in for one: see onOpen.
 const isTouch = ref(false)
 const hoverNoneMq = typeof window !== 'undefined' ? window.matchMedia('(hover: none)') : null
 if (hoverNoneMq) {
@@ -93,22 +119,15 @@ function onPartHover(id: string | null) {
   if (!isTouch.value) hoveredId.value = id
 }
 
-// Tapping a part of the code/mockup pins its descriptor (touch) or opens the
-// modal directly (pointer devices).
-function onPartOpen(id: string) {
-  if (isTouch.value) hoveredId.value = id
-  else dialogId.value = id
-}
-
-// On touch, the descriptor cards' hover is suppressed so a first tap pins and a
-// second tap (of the already-pinned card) opens the modal.
 function onCardEnter(id: string) {
   if (!isTouch.value) hoveredId.value = id
 }
 function onCardLeave() {
   if (!isTouch.value) hoveredId.value = null
 }
-function onCardOpen(id: string) {
+// On touch the first tap pins and a second tap on the same thing, card or code,
+// opens the modal. Pointer devices open it directly.
+function onOpen(id: string) {
   if (!isTouch.value || hoveredId.value === id) dialogId.value = id
   else hoveredId.value = id
 }
@@ -137,11 +156,11 @@ function setVariant(value: unknown) {
           :href="language.officialUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="group underline decoration-transparent decoration-4 underline-offset-8 transition-colors hover:decoration-current"
-          :style="{ color: language.accentHex }"
+          class="group text-(color:--title-light) underline decoration-transparent decoration-4 underline-offset-8 transition-colors hover:decoration-current dark:text-(color:--title-dark)"
+          :style="titleStyle"
           >{{ language.titleWord
           }}<ExternalLink
-            class="mb-4 ms-1 inline size-4 opacity-0 transition-opacity group-hover:opacity-70" /></a
+            class="-me-3.5 mb-5 ms-0.5 inline size-3 opacity-0 transition-opacity group-hover:opacity-70" /></a
         >{{ nounSuffix }}
       </h1>
     </Transition>
@@ -184,14 +203,13 @@ function setVariant(value: unknown) {
         :anchor-mode="isMockup || isVisual ? 'region' : 'code'"
       />
 
-      <div
-        class="relative z-10 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(220px,1fr)_minmax(0,2.4fr)_minmax(220px,1fr)] xl:gap-x-16"
-      >
+      <div class="relative z-10 grid grid-cols-1 items-start gap-5" :class="columns.grid">
         <TransitionGroup
           tag="div"
           name="cards-left"
           :duration="{ enter: 900, leave: 200 }"
-          class="relative order-2 flex flex-col gap-3 xl:order-1 xl:sticky xl:top-8 xl:self-start xl:pt-10"
+          class="relative order-2 flex flex-col gap-3"
+          :class="[columns.left, columns.cards]"
         >
           <AnnotationCard
             v-for="(annotation, i) in leftAnnotations"
@@ -201,11 +219,11 @@ function setVariant(value: unknown) {
             :style="{ '--stagger': i }"
             @enter="onCardEnter(annotation.id)"
             @leave="onCardLeave"
-            @open="onCardOpen(annotation.id)"
+            @open="onOpen(annotation.id)"
           />
         </TransitionGroup>
 
-        <div class="order-1 min-w-0 xl:order-2">
+        <div class="order-1 min-w-0" :class="columns.panel">
           <MockupPanel
             v-if="isMockup"
             :panel-key="panelKey"
@@ -213,7 +231,7 @@ function setVariant(value: unknown) {
             :annotations="resolved.annotations"
             :active-id="hoveredId"
             @hover-region="onPartHover"
-            @open-region="onPartOpen"
+            @open-region="onOpen"
             @rendered="onCodeRendered"
           />
           <VisualPanel
@@ -223,7 +241,7 @@ function setVariant(value: unknown) {
             :annotations="resolved.annotations"
             :active-id="hoveredId"
             @hover-region="onPartHover"
-            @open-region="onPartOpen"
+            @open-region="onOpen"
             @rendered="onCodeRendered"
           />
           <CodePanel
@@ -236,7 +254,7 @@ function setVariant(value: unknown) {
             :annotations="resolved.annotations"
             :active-id="hoveredId"
             @hover-line="onPartHover"
-            @open-line="onPartOpen"
+            @open-line="onOpen"
             @rendered="onCodeRendered"
           />
         </div>
@@ -245,7 +263,8 @@ function setVariant(value: unknown) {
           tag="div"
           name="cards-right"
           :duration="{ enter: 900, leave: 200 }"
-          class="relative order-3 flex flex-col gap-3 xl:sticky xl:top-8 xl:self-start xl:pt-10"
+          class="relative order-3 flex flex-col gap-3"
+          :class="columns.cards"
         >
           <AnnotationCard
             v-for="(annotation, i) in rightAnnotations"
@@ -255,7 +274,7 @@ function setVariant(value: unknown) {
             :style="{ '--stagger': i }"
             @enter="onCardEnter(annotation.id)"
             @leave="onCardLeave"
-            @open="onCardOpen(annotation.id)"
+            @open="onOpen(annotation.id)"
           />
         </TransitionGroup>
       </div>
@@ -266,16 +285,7 @@ function setVariant(value: unknown) {
         :key="language.id"
         class="mx-auto mt-6 max-w-3xl rounded-lg border-2 border-slate-300 bg-slate-100/90 px-5 py-3 text-center text-sm text-slate-700 shadow-sm md:mt-10 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300"
       >
-        <template v-for="(seg, i) in noteSegments" :key="i">
-          <code
-            v-if="seg.kind === 'code'"
-            class="rounded bg-black/10 px-1 py-0.5 font-mono text-[0.9em] dark:bg-white/10"
-            >{{ seg.text }}</code
-          >
-          <strong v-else-if="seg.kind === 'bold'" class="font-semibold">{{ seg.text }}</strong>
-          <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
-          <template v-else>{{ seg.text }}</template>
-        </template>
+        <InlineText :text="language.note" />
       </div>
     </Transition>
 
@@ -366,7 +376,9 @@ function setVariant(value: unknown) {
         <a href="/contact.html">Contact</a>
         <a href="/index.md">Markdown</a>
       </p>
-      <p class="mt-2">Last updated: <time datetime="2026-12-22">2026-12-22</time></p>
+      <p class="mt-2">
+        Last updated: <time :datetime="SITE_DATE">{{ SITE_DATE }}</time>
+      </p>
     </details>
 
     <AnnotationDialog

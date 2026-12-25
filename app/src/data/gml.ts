@@ -13,6 +13,7 @@ export const gml: LanguageDef = {
   titleWord: 'GML',
   article: 'a',
   extensions: ['.gml'],
+  aliases: ['gamemaker language', 'game maker'],
   accentHex: '#71b417',
   officialUrl: 'https://manual.gamemaker.io/',
   shikiLang: 'javascript',
@@ -269,8 +270,8 @@ export const gml: LanguageDef = {
         refs: ['comment'],
       },
       {
-        code: '    do {\n        y += 1;\n    } until (place_meeting(x, y + 1, obj_wall));',
-        refs: ['control-flow', 'var-instance', 'builtin'],
+        code: '    var _fall = 0; // gravity: up to 4px a step, never into the floor\n    do {\n        if (place_meeting(x, y + 1, obj_wall)) break;\n        y += 1;\n        _fall += 1;\n    } until (_fall >= 4);',
+        refs: ['control-flow', 'var-local', 'var-instance', 'builtin'],
       },
       { code: '' },
       {

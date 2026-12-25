@@ -17,12 +17,6 @@ function mergeRanges(ranges: Array<[number, number]>): Array<[number, number]> {
 }
 
 /**
- * Assemble an example from its segments: concatenate the code and derive
- * each annotation's line ranges from segment positions. Annotations the
- * chosen variant never references are dropped, so minimal examples
- * automatically show a subset of the catalog.
- */
-/**
  * Resolve a `mockup` concept: annotations carry no line ranges (they point at
  * rendered UI regions by id), just balanced columns for layout.
  */
@@ -61,6 +55,12 @@ export function buildVisualAnatomy(def: LanguageDef): ResolvedAnatomy {
   return { variant: 'minimal', code: '', lineCount: 0, annotations }
 }
 
+/**
+ * Assemble an example from its segments: concatenate the code and derive
+ * each annotation's line ranges from segment positions. Annotations the
+ * chosen variant never references are dropped, so minimal examples
+ * automatically show a subset of the catalog.
+ */
 export function buildAnatomy(def: LanguageDef, variant: ExampleVariant): ResolvedAnatomy {
   const lines: string[] = []
   const rangesByRef = new Map<string, Array<[number, number]>>()

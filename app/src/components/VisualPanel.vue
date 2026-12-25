@@ -86,12 +86,22 @@ function onClick(event: MouseEvent) {
             >
               {{ panel.caption }}
             </h3>
-            <component
-              :is="TEMPLATES[panel.template]"
-              :panel="panel as never"
-              :active-id="activeId"
-              :color-map="colorMap"
-            />
+            <!-- Labels are drawn at 9.5px and up, so a diagram never shrinks below its own size;
+                 on a narrow screen it scrolls sideways instead. -->
+            <div
+              class="slim-scrollbar overflow-x-auto pb-1 [--sb-thumb:var(--color-zinc-400)] focus-visible:outline-2 focus-visible:outline-sky-500 dark:[--sb-thumb:var(--color-zinc-500)]"
+              role="region"
+              :aria-label="panel.caption ?? 'Diagram'"
+              tabindex="0"
+            >
+              <component
+                :is="TEMPLATES[panel.template]"
+                class="min-w-190"
+                :panel="panel as never"
+                :active-id="activeId"
+                :color-map="colorMap"
+              />
+            </div>
           </section>
         </div>
       </Transition>

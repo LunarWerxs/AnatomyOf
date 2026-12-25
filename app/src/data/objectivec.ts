@@ -7,6 +7,7 @@ export const objectivec: LanguageDef = {
   titleWord: 'Objective-C',
   article: 'an',
   extensions: ['.m', '.h'],
+  aliases: ['objc'],
   accentHex: '#438eff',
   officialUrl: 'https://en.wikipedia.org/wiki/Objective-C',
   shikiLang: 'objective-c',
@@ -102,7 +103,7 @@ export const objectivec: LanguageDef = {
       title: 'Self keyword',
       body: 'Refers to the current instance of the class.',
       details:
-        '`self` inside an instance method refers to the object the message was sent to, analogous to `this` in C++ or Java. Inside a class method, `self` instead refers to the class object itself, which is why `[self alloc]` inside a `+` method allocates an instance of whatever class actually received the call, correctly supporting subclasses without being hard-coded.\n\n`self.name` reads through the synthesized accessor (calling `-name`), which is a meaningfully different operation than reaching directly for the ivar `_name`: the accessor path respects `strong`/`copy`/`weak` memory semantics and any custom logic layered into a hand-written setter, while direct ivar access bypasses all of it.',
+        "`self` inside an instance method refers to the object the message was sent to, analogous to `this` in C++ or Java. Inside a class method, `self` instead refers to the class object itself, which is why `[self alloc]` inside a `+` method allocates an instance of whatever class actually received the call, correctly supporting subclasses without being hard-coded.\n\n`self.name` reads through the synthesized accessor (calling `-name`), which is a meaningfully different operation than reaching directly for the ivar `_name`: the accessor path respects `strong`/`copy`/`weak` memory semantics and any custom logic layered into a hand-written setter, while direct ivar access skips the accessor, including any custom setter logic and `copy` (ARC still honors the ivar's own `strong` or `weak`).",
       learnMore:
         'https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/WorkingwithObjects/WorkingwithObjects.html',
       color: 'amber',

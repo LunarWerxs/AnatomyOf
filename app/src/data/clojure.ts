@@ -17,7 +17,7 @@ export const clojure: LanguageDef = {
       title: 'Namespace (ns)',
       body: 'Defines the module and its dependencies.',
       details:
-        'The `ns` macro declares a namespace and, in the same breath, pulls in everything the file needs: `:require` loads other Clojure namespaces (optionally aliased with `:as`), `:import` brings in Java classes, and `:refer` pulls specific symbols into the current namespace so they can be used unqualified. A namespace usually maps one-to-one with a file path (`my-app.core` lives at `my_app/core.clj`, underscored per JVM classloader rules).\n\nBecause the JVM is the host, namespaces are ultimately just Java packages/classes under the hood, but you rarely think about that when writing idiomatic Clojure. Convention keeps `ns` as the very first form in the file, since almost everything below depends on what it requires.',
+        'The `ns` macro declares a namespace and, in the same breath, pulls in everything the file needs: `:require` loads other Clojure namespaces (optionally aliased with `:as`), `:import` brings in Java classes, and `:refer` pulls specific symbols into the current namespace so they can be used unqualified. A namespace usually maps one-to-one with a file path (`my-app.core` lives at `my_app/core.clj`, underscored per JVM classloader rules).\n\nAlthough the JVM is the host and namespace names look like Java packages, at runtime each is a Clojure `Namespace` object, though you rarely think about that when writing idiomatic Clojure. Convention keeps `ns` as the very first form in the file, since almost everything below depends on what it requires.',
       learnMore: 'https://clojure.org/reference/namespaces',
       color: 'blue',
       side: 'left',
@@ -27,7 +27,7 @@ export const clojure: LanguageDef = {
       title: 'Docstring',
       body: 'Documentation for a namespace or function.',
       details:
-        "A string literal placed right after the name in `ns`, `def`, or `defn` becomes that var's docstring, retrievable at the REPL with `(doc my-fn)` or by inspecting the var's metadata map under the `:doc` key. Multi-line docstrings are just regular Clojure strings, so newlines are written literally between the quotes.\n\nDocstrings are metadata, not comments. They are compiled into the running program and available for tooling like `clojure.repl/doc`, cider, or generated API docs, whereas a `;` comment is stripped before the reader ever sees it.",
+        "A string literal placed right after the name in `ns`, `def`, or `defn` becomes that var's docstring, retrievable at the REPL with `(doc my-fn)` or by inspecting the var's metadata map under the `:doc` key. Multi-line docstrings are just regular Clojure strings, so newlines are written literally between the quotes.\n\nDocstrings are metadata, not comments. They are compiled into the running program and available for tooling like `clojure.repl/doc`, cider, or generated API docs, whereas a `;` comment is discarded by the reader.",
       learnMore: 'https://clojure.org/reference/vars#_var_metadata',
       color: 'sky',
       side: 'right',
@@ -37,7 +37,7 @@ export const clojure: LanguageDef = {
       title: 'Comment',
       body: 'Uses `;` for line comments; `(comment ...)` is a read but unevaluated scratch form, not true comment syntax.',
       details:
-        'A semicolon `;` starts a line comment that runs to the end of the line; everything after it is invisible to the reader, the part of Clojure that turns text into data before evaluation even begins. Two or three semicolons are a style convention for emphasis, not a different syntax.\n\nThe `(comment ...)` special form is a different beast: it is a real form the reader parses like any other, but it macro-expands to `nil` and never evaluates its body. That makes it a popular "rich comment block" for stashing scratch expressions you want to `eval` individually at the REPL without them running when the file loads.',
+        'A semicolon `;` starts a line comment that runs to the end of the line; everything after it is thrown away by the reader, the part of Clojure that turns text into data before evaluation even begins. Two or three semicolons are a style convention for emphasis, not a different syntax.\n\nThe `(comment ...)` macro is a different beast: it is a real form the reader parses like any other, but it macro-expands to `nil` and never evaluates its body. That makes it a popular "rich comment block" for stashing scratch expressions you want to `eval` individually at the REPL without them running when the file loads.',
       learnMore: 'https://clojure.org/reference/reader#_comments',
       color: 'slate',
       side: 'left',
@@ -67,7 +67,7 @@ export const clojure: LanguageDef = {
       title: 'Vector (data structure)',
       body: 'Ordered collection in `[]`.',
       details:
-        'Square brackets `[]` construct a persistent vector: an indexed, ordered collection with near-constant-time access and update via structural sharing, unlike a linked list. Vectors show up constantly outside of "data" too: function argument lists (`[name]`) and `let` binding pairs (`[greeting (str ...)]`) are both vectors.\n\nBecause vectors are ordered and lists are not treated as code by default, Clojure uses the bracket shape itself as a signal: `[1 2 3]` is inert data, while `(1 2 3)` would be read as an attempt to call `1` as a function.',
+        'Square brackets `[]` construct a persistent vector: an indexed, ordered collection with near-constant-time access and update via structural sharing, unlike a linked list. Vectors show up constantly outside of "data" too: function argument lists (`[name]`) and `let` binding pairs (`[greeting (str ...)]`) are both vectors.\n\nBecause an evaluated list is treated as code by default, Clojure uses the bracket shape itself as a signal: `[1 2 3]` is inert data, while `(1 2 3)` would be read as an attempt to call `1` as a function.',
       learnMore: 'https://clojure.org/reference/data_structures#Vectors',
       color: 'orange',
       side: 'right',

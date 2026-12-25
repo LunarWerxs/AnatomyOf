@@ -107,7 +107,7 @@ export const prolog: LanguageDef = {
       title: 'Initialization directive',
       body: 'Runs a goal when the file is used as a program.',
       details:
-        '`:- initialization(main, main).` is SWI-Prolog’s executable-entry convention. It calls `main/0` only when the file is launched as the top-level script, not merely imported as a library.\n\nThe ISO-compatible one-argument form schedules a goal after loading, while this two-argument form cleanly distinguishes command-line execution from consultation.',
+        '`:- initialization(main, main).` is SWI-Prolog’s executable-entry convention. It runs `main/0` after loading when Prolog starts on a script, then halts; consulting the file from a running session does not. A file imported during that startup registers its goal too (the last one wins), so keep it out of libraries.\n\nThe ISO-compatible one-argument form schedules a goal after loading, while this two-argument form cleanly distinguishes command-line execution from consultation.',
       learnMore: 'https://www.swi-prolog.org/pldoc/man?predicate=initialization/2',
       color: 'indigo',
       side: 'right',

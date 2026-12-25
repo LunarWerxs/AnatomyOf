@@ -37,7 +37,7 @@ export const groovy: LanguageDef = {
       title: 'Class definition',
       body: 'A blueprint for objects, declared with `class`.',
       details:
-        '`class` declares a new type much like Java, but with less boilerplate: Groovy auto-generates a public no-arg constructor (when none is written), getters and setters for every property, and a sensible `toString()` unless you override them yourself. Fields default to `public` unless you add an explicit modifier.\n\nGroovy classes compile to ordinary `.class` files, so a Groovy class can extend a Java class, implement a Java interface, or be extended by Java code in the same project: the two languages coexist in the same build without friction.',
+        '`class` declares a new type much like Java, but with less boilerplate: Groovy auto-generates a public no-arg constructor (when none is written), and getters and setters for every property unless you write them yourself (for a sensible `toString()`, add `@ToString`). A field with no access modifier becomes a property: a private field with public accessors.\n\nGroovy classes compile to ordinary `.class` files, so a Groovy class can extend a Java class, implement a Java interface, or be extended by Java code in the same project: the two languages coexist in the same build without friction.',
       learnMore: 'https://groovy-lang.org/objectorientation.html#_class',
       color: 'sky',
       side: 'left',
@@ -67,7 +67,7 @@ export const groovy: LanguageDef = {
       title: 'String interpolation (GString)',
       body: 'Embeds expressions in strings using `${}`.',
       details:
-        'A double-quoted Groovy string is actually a `GString`, not a plain `java.lang.String`. It lazily evaluates any `${expression}` (or bare `$name`) placeholders it contains when the string is used. Single-quoted strings, by contrast, are always plain Java strings with no interpolation at all, which is the detail that trips up nearly everyone coming from another scripting language.\n\nTriple-quoted strings (`"""..."""`) support the same interpolation across multiple lines, making them a natural fit for templated text blocks, SQL snippets, or multi-line log messages.',
+        'A double-quoted Groovy string with `${expression}` (or bare `$name`) placeholders is actually a `GString`, not a plain `java.lang.String`. Expressions are evaluated when the GString is created, and the text is assembled when it is used. Single-quoted strings, by contrast, are always plain Java strings with no interpolation at all, which is the detail that trips up nearly everyone coming from another scripting language.\n\nTriple-quoted strings (`"""..."""`) support the same interpolation across multiple lines, making them a natural fit for templated text blocks, SQL snippets, or multi-line log messages.',
       learnMore: 'https://groovy-lang.org/syntax.html#_string_interpolation',
       color: 'rose',
       side: 'right',
@@ -97,7 +97,7 @@ export const groovy: LanguageDef = {
       title: 'Object instantiation',
       body: 'Creating a new instance, often with named parameters.',
       details:
-        "`new Person(name: 'Alice', age: 25)` uses Groovy's named-argument constructor: because a no-arg constructor is auto-generated, the map-like `name: value` pairs are applied as property assignments immediately after construction, in whatever order you list them. This sidesteps writing a matching constructor overload for every combination of fields you might want to set.\n\nA conventional positional constructor still works too if the class defines one explicitly, and both styles can coexist on the same class.",
+        "`new Person(name: 'Alice', age: 25)` uses Groovy's named-argument constructor: because a no-arg constructor is auto-generated, the map-like `name: value` pairs are applied as property assignments immediately after construction, in whatever order you list them. This sidesteps writing a matching constructor overload for every combination of fields you might want to set.\n\nA conventional positional constructor works too if the class defines one, but that removes the automatic no-arg constructor, so keeping both styles means writing the no-arg one yourself.",
       learnMore: 'https://groovy-lang.org/objectorientation.html#_named_parameters',
       color: 'amber',
       side: 'right',
@@ -107,7 +107,7 @@ export const groovy: LanguageDef = {
       title: 'Data structures (Map/List)',
       body: 'Literals for maps (`[k:v]`) and lists (`[...]`).',
       details:
-        "Groovy gives both core collections first-class literal syntax: `['apple', 'banana', 'cherry']` is a `List` (actually an `ArrayList` by default), and `[env: 'dev', version: 1.2]` is a `Map` (a `LinkedHashMap`, preserving insertion order). Bracket access, `config['env']` or the shorthand `config.env`, works on both.\n\nThese literals lean on Groovy's broader collection API: methods like `.each`, `.collect`, `.find`, and `.sort` are added onto every `List` and `Map`, so filtering or transforming a collection rarely needs an explicit loop.",
+        "Groovy gives both core collections first-class literal syntax: `['apple', 'banana', 'cherry']` is a `List` (actually an `ArrayList` by default), and `[env: 'dev', version: 1.2]` is a `Map` (a `LinkedHashMap`, preserving insertion order). Bracket access works on both (`fruits[0]`, `config['env']`), and maps also allow the shorthand `config.env`.\n\nThese literals lean on Groovy's broader collection API: methods like `.each`, `.collect`, `.find`, and `.sort` are added onto every `List` and `Map`, so filtering or transforming a collection rarely needs an explicit loop.",
       learnMore: 'https://groovy-lang.org/core-syntax.html#_collections',
       color: 'green',
       side: 'right',

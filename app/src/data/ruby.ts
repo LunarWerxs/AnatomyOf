@@ -17,7 +17,7 @@ export const ruby: LanguageDef = {
       title: 'Shebang',
       body: 'Specifies the interpreter path.',
       details:
-        'The shebang (`#!`) must be the very first line of the file. On Unix-like systems the kernel reads it to choose which interpreter runs the script. `/usr/bin/env ruby` asks `env` to find `ruby` on the current `PATH`, which is more portable than hard-coding a path like `/usr/bin/ruby`.\n\nIt is only consulted when the file is executed directly, e.g. `./script.rb` after `chmod +x`. Running the file with `ruby script.rb` ignores the shebang entirely, and Windows has no concept of it at all.',
+        'The shebang (`#!`) must be the very first line of the file. On Unix-like systems the kernel reads it to choose which interpreter runs the script. `/usr/bin/env ruby` asks `env` to find `ruby` on the current `PATH`, which is more portable than hard-coding a path like `/usr/bin/ruby`.\n\nThe kernel only consults it when the file is executed directly, e.g. `./script.rb` after `chmod +x`. With `ruby script.rb` the interpreter is already chosen, though Ruby still applies any switches on that line (such as `-w`). Windows itself has no concept of it at all.',
       learnMore: 'https://en.wikipedia.org/wiki/Shebang_(Unix)',
       color: 'slate',
       side: 'left',

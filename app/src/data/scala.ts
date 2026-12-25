@@ -87,7 +87,7 @@ export const scala: LanguageDef = {
       title: 'String interpolation',
       body: 'Embeds expressions in strings using `$` or `${}`.',
       details:
-        'An `s"..."` string lets `$name` splice in a simple identifier, while `${expression}` handles anything more complex, including method calls and field access like `${AppConfig.version}`. The `s` prefix is itself just a method call desugared by the compiler, Scala also ships `f"..."` for `printf`-style formatting and `raw"..."` for strings that skip escape processing.\n\nBecause interpolators are ordinary macros, libraries define custom ones too; the same `$`/`${}` splicing syntax can back things like SQL query builders or JSON literals with compile-time checking of the interpolated types.',
+        'An `s"..."` string lets `$name` splice in a simple identifier, while `${expression}` handles anything more complex, including method calls and field access like `${AppConfig.version}`. The `s` prefix is itself just a method call desugared by the compiler, Scala also ships `f"..."` for `printf`-style formatting and `raw"..."` for strings that skip escape processing.\n\nBecause interpolators are ordinary methods on `StringContext`, libraries define custom ones too; the same `$`/`${}` splicing syntax can back things like SQL query builders or JSON literals, with compile-time checking when written as macros.',
       learnMore: 'https://docs.scala-lang.org/overviews/core/string-interpolation.html',
       color: 'pink',
       side: 'right',
@@ -108,7 +108,7 @@ export const scala: LanguageDef = {
       title: 'Object instantiation',
       body: 'Creating a new instance using `new`.',
       details:
-        '`new Person("Alice", 30)` allocates a new instance and runs the primary constructor with the given arguments, exactly as `new` does in Java. Scala keeps `new` mandatory for ordinary classes, though case classes (declared with `case class`) get a compiler-generated companion factory so they can be constructed without it, e.g. `Person("Alice", 30)`.\n\nCase classes also get free structural equality, `hashCode`, `toString`, and a `copy` method out of the box, which is why they, rather than `new`-instantiated plain classes, are the idiomatic choice for simple data-holding types in Scala.',
+        '`new Person("Alice", 30)` allocates a new instance and runs the primary constructor with the given arguments, exactly as `new` does in Java. Scala 2 requires `new` for ordinary classes, while Scala 3 lets you drop it, so `Person("Alice", 30)` works too. Case classes (declared with `case class`) get a compiler-generated companion factory, so they never needed it.\n\nCase classes also get free structural equality, `hashCode`, `toString`, and a `copy` method out of the box, which is why they, rather than plain classes, are the idiomatic choice for simple data-holding types in Scala.',
       learnMore: 'https://docs.scala-lang.org/tour/case-classes.html',
       color: 'teal',
       side: 'right',
@@ -148,7 +148,7 @@ export const scala: LanguageDef = {
       },
       {
         code: '    val result = Dice.roll()',
-        refs: ['instantiation'],
+        refs: ['variable'],
       },
       {
         code: '    val verdict = if (result > 10) "critical hit" else "critical miss" // it is always a miss',

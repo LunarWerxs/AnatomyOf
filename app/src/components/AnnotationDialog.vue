@@ -11,9 +11,8 @@ import {
 } from 'reka-ui'
 import { computed } from 'vue'
 import { accentStyles } from '../lib/accents'
-import { splitInline } from '../lib/inline'
 import type { ResolvedAnnotation } from '../lib/types'
-import CodeChip from './CodeChip.vue'
+import InlineText from './InlineText.vue'
 
 const props = defineProps<{
   annotation: ResolvedAnnotation | null
@@ -55,38 +54,17 @@ function formatRange([start, end]: [number, number]): string {
             <DialogTitle
               class="text-base font-extrabold uppercase tracking-wide text-zinc-900 dark:text-zinc-100"
             >
-              <template v-for="(seg, i) in splitInline(annotation.title)" :key="i">
-                <code
-                  v-if="seg.kind === 'code'"
-                  class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[0.9em] font-semibold normal-case dark:bg-zinc-800"
-                  >{{ seg.text }}</code
-                >
-                <strong v-else-if="seg.kind === 'bold'">{{ seg.text }}</strong>
-                <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
-                <template v-else>{{ seg.text }}</template>
-              </template>
+              <InlineText :text="annotation.title" />
             </DialogTitle>
           </div>
 
           <DialogDescription class="mt-2 text-sm font-medium text-zinc-600 dark:text-zinc-300">
-            <template v-for="(seg, i) in splitInline(annotation.body)" :key="i">
-              <CodeChip v-if="seg.kind === 'code'" :text="seg.text" :lang="shikiLang" />
-              <strong v-else-if="seg.kind === 'bold'" class="font-semibold">{{ seg.text }}</strong>
-              <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
-              <template v-else>{{ seg.text }}</template>
-            </template>
+            <InlineText :text="annotation.body" :lang="shikiLang" />
           </DialogDescription>
 
           <div class="mt-4 space-y-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
             <p v-for="(para, p) in paragraphs" :key="p">
-              <template v-for="(seg, i) in splitInline(para)" :key="i">
-                <CodeChip v-if="seg.kind === 'code'" :text="seg.text" :lang="shikiLang" />
-                <strong v-else-if="seg.kind === 'bold'" class="font-semibold">{{
-                  seg.text
-                }}</strong>
-                <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
-                <template v-else>{{ seg.text }}</template>
-              </template>
+              <InlineText :text="para" :lang="shikiLang" />
             </p>
           </div>
 

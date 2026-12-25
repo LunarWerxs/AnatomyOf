@@ -2,8 +2,8 @@ import { createApp, createSSRApp } from 'vue'
 import { createRouter, type Router, type RouterHistory } from 'vue-router'
 import App from './App.vue'
 import AnatomyPage from './components/AnatomyPage.vue'
-import { defaultLanguage, languages, loadLanguage } from './data'
-import { importChunk } from './lib/chunk'
+import { languageFor } from './data'
+import { loadView } from './lib/load-view'
 import { loadPrebuiltTokens } from './lib/prebuilt-tokens'
 
 /**
@@ -40,9 +40,6 @@ export function createAnatomyApp(history: RouterHistory, hydrate: boolean) {
  */
 export async function loadFirstView(router: Router): Promise<void> {
   await router.isReady()
-  const { langId } = router.currentRoute.value.params
-  const meta = languages.find((lang) => lang.id === langId) ?? defaultLanguage
-  const def = await importChunk(() => loadLanguage(meta.id))
-  if (def.mockup) await importChunk(() => import('./components/MockupPanel.vue'))
-  else await loadPrebuiltTokens(def.shikiLang)
+  const def = await loadView(languageFor(router.currentRoute.value.params.langId).id)
+  if (!def.mockup) await loadPrebuiltTokens(def.shikiLang)
 }

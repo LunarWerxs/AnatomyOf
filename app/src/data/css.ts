@@ -27,7 +27,7 @@ export const css: LanguageDef = {
       title: 'At-rule (@import)',
       body: 'Instructs the browser to load an external resource.',
       details:
-        "`@import` pulls in rules from another stylesheet, optionally gated by a media query, e.g. `@import url('print.css') print;`. Any `@import` statements must appear before all other rules (only `@charset` can precede them), or the browser ignores them.\n\nEach imported file blocks parsing until it is fetched, which can hurt page load performance, especially when imports chain. For that reason a `<link>` tag in the HTML `<head>` is usually preferred. It lets the browser discover and fetch stylesheets in parallel instead of serially.",
+        "`@import` pulls in rules from another stylesheet, optionally gated by a media query, e.g. `@import url('print.css') print;`. Any `@import` statements must appear before all other rules (only `@charset` and `@layer` statements can precede them), or the browser ignores them.\n\nEach imported file blocks parsing until it is fetched, which can hurt page load performance, especially when imports chain. For that reason a `<link>` tag in the HTML `<head>` is usually preferred. It lets the browser discover and fetch stylesheets in parallel instead of serially.",
       learnMore: 'https://developer.mozilla.org/en-US/docs/Web/CSS/@import',
       color: 'blue',
       side: 'left',
@@ -77,7 +77,7 @@ export const css: LanguageDef = {
       title: 'CSS variable (custom property)',
       body: 'Defined with a -- prefix and read elsewhere with var().',
       details:
-        'A custom property is any declaration whose name starts with `--`, such as `--primary-color: #007bff;`. Unlike a preprocessor variable, it is a real runtime value in the CSSOM: it inherits down the DOM tree like any other inherited property, so nested elements can override it for just their subtree.\n\nCustom properties are read with `var(--name, fallback)`, where the optional second argument supplies a value to use if the property is unset or invalid. Because they resolve at compute time, they can also be changed dynamically from JavaScript or animated, which static preprocessor variables cannot do.',
+        'A custom property is any declaration whose name starts with `--`, such as `--primary-color: #007bff;`. Unlike a preprocessor variable, it is a real runtime value in the CSSOM: it inherits down the DOM tree like any other inherited property, so nested elements can override it for just their subtree.\n\nCustom properties are read with `var(--name, fallback)`, where the optional second argument supplies a value to use if the property is not set. Because they resolve at compute time, they can also be changed dynamically from JavaScript or animated, which static preprocessor variables cannot do.',
       learnMore: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties',
       color: 'teal',
       side: 'right',
@@ -131,7 +131,7 @@ export const css: LanguageDef = {
       },
       { code: '' },
       {
-        code: '@media (prefers-color-scheme: dark) {\n  p {\n    color: #eee;\n  }\n}',
+        code: '@media (prefers-color-scheme: dark) {\n  p {\n    color: #eee;\n    background-color: #222;\n  }\n}',
         refs: ['at-rule-media'],
       },
     ],
@@ -185,7 +185,7 @@ export const css: LanguageDef = {
       { code: '/* Button Styles with pseudo-class (hover responsibly) */' },
       { code: '.btn:hover {', refs: ['selector', 'pseudo-class'] },
       {
-        code: '  background-color: darkblue;\n  cursor: pointer; /* the only cursor CSS ever gave us */',
+        code: '  background-color: darkblue;\n  cursor: pointer; /* the cursor everyone came for */',
       },
       { code: '}' },
       { code: '' },

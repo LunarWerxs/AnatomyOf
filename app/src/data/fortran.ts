@@ -45,9 +45,9 @@ export const fortran: LanguageDef = {
     {
       id: 'contains',
       title: 'Contains',
-      body: "Separates a module or program's data/definitions from its internal procedures.",
+      body: "Separates a module or program's data/definitions from its procedures.",
       details:
-        "The `contains` statement marks the boundary between a module's (or program's) declarations and the subroutines/functions defined inside it. Everything after `contains` is an internal procedure that automatically has access to the host's variables through host association.\n\nA program unit may have at most one `contains`, and procedures defined after it cannot themselves contain further nested procedures beyond one level. Fortran keeps the nesting shallow on purpose.",
+        "The `contains` statement marks the boundary between a module's (or program's) declarations and the subroutines/functions defined inside it. Everything after `contains` is a module procedure (in a module) or an internal procedure (in a program), with automatic access to the host's variables through host association.\n\nA program unit may have at most one `contains`, and an internal procedure cannot contain procedures of its own. Fortran keeps the nesting shallow on purpose.",
       learnMore: 'https://fortran-lang.org/learn/quickstart/organising_code/#modules',
       color: 'purple',
       side: 'right',
@@ -67,7 +67,7 @@ export const fortran: LanguageDef = {
       title: 'Argument intent',
       body: 'Specifies whether a dummy argument is input (`in`), output (`out`), or both (`inout`).',
       details:
-        'The `intent` attribute documents and enforces how a subroutine or function uses each dummy argument: `intent(in)` may only be read, `intent(out)` must be assigned before the procedure returns, and `intent(inout)` may be both read and modified. The compiler rejects programs that violate the declared intent.\n\nBeyond safety, `intent` lets the compiler optimize argument passing (e.g. it need not copy an `intent(in)` array back to the caller) and gives tooling enough information to catch an accidental write to what should have been read-only input.',
+        'The `intent` attribute documents and enforces how a subroutine or function uses each dummy argument: `intent(in)` may only be read, `intent(out)` starts out undefined and should be assigned before the procedure returns, and `intent(inout)` may be both read and modified. The compiler rejects code that assigns to an `intent(in)` argument.\n\nBeyond safety, `intent` lets the compiler optimize argument passing (e.g. it need not copy an `intent(in)` array back to the caller) and gives tooling enough information to catch an accidental write to what should have been read-only input.',
       learnMore: 'https://fortran-lang.org/learn/quickstart/organising_code/#subroutines',
       color: 'teal',
       side: 'right',
@@ -270,7 +270,7 @@ export const fortran: LanguageDef = {
       },
       { code: '' },
       {
-        code: '  ! Loop example (this construct predates the transistor radio)',
+        code: '  ! Loop example (this construct is as old as the transistor radio)',
         refs: ['comment', 'loop'],
       },
       {

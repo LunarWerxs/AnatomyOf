@@ -10,6 +10,7 @@ export const settings: LanguageDef = {
   titleNoun: '',
   article: 'a',
   extensions: ['.html'],
+  aliases: ['preferences'],
   accentHex: '#8b5cf6',
   officialUrl: 'https://developer.apple.com/design/human-interface-guidelines/settings',
   shikiLang: 'html',

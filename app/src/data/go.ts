@@ -7,6 +7,7 @@ export const go: LanguageDef = {
   titleWord: 'Go',
   article: 'a',
   extensions: ['.go'],
+  aliases: ['golang'],
   accentHex: '#00add8',
   officialUrl: 'https://go.dev/',
   shikiLang: 'go',
@@ -127,7 +128,7 @@ export const go: LanguageDef = {
       title: 'Control flow (loop)',
       body: "Repeats code: `for` is Go's only loop keyword.",
       details:
-        '`for i := 0; i < 3; i++ { ... }` is the classic three-clause form: init, condition, post-statement. Go has no separate `while` or `do...while` keyword, dropping the init and post clauses (`for condition { ... }`) gives while-loop behavior, and omitting everything (`for { ... }`) produces an infinite loop.\n\n`for ... range` iterates over arrays, slices, strings, maps, and channels, yielding an index/key and value pair each pass. `break` exits the loop immediately and `continue` skips to the next iteration; both can target an outer loop when combined with a label.',
+        '`for i := 0; i < 3; i++ { ... }` is the classic three-clause form: init, condition, post-statement. Go has no separate `while` or `do...while` keyword, dropping the init and post clauses (`for condition { ... }`) gives while-loop behavior, and omitting everything (`for { ... }`) produces an infinite loop.\n\n`for ... range` iterates over arrays, slices, strings, maps, and channels, yielding an index/key and value pair each pass (channels yield only the value). `break` exits the loop immediately and `continue` skips to the next iteration; both can target an outer loop when combined with a label.',
       learnMore: 'https://go.dev/ref/spec#For_statements',
       color: 'indigo',
       side: 'right',

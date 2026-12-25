@@ -1,15 +1,24 @@
-import type { HighlighterCore, LanguageRegistration, ThemeRegistrationAny } from 'shiki/core'
+import type {
+  HighlighterCore,
+  LanguageRegistration,
+  ThemedToken,
+  ThemeRegistrationAny,
+} from 'shiki/core'
 import { cacheUnlessRejected, importChunk } from './chunk'
+import { readableOn } from './contrast'
 
 /** Code-window themes. Dark is the default; light is the traffic-light easter egg. */
 export const CODE_THEMES = { dark: 'one-dark-pro', light: 'one-light' } as const
 export type CodeThemeKey = keyof typeof CODE_THEMES
 export const CODE_THEME = CODE_THEMES.dark
 
-/** Panel background, default text and gutter colors per theme (match the Shiki theme). */
-export const CODE_THEME_CHROME: Record<CodeThemeKey, { bg: string; fg: string; gutter: string }> = {
-  dark: { bg: '#282c34', fg: '#abb2bf', gutter: 'text-zinc-400' },
-  light: { bg: '#fafafa', fg: '#383a42', gutter: 'text-zinc-500' },
+/** Panel background, default text, gutter and scrollbar colors per theme (match the Shiki theme). */
+export const CODE_THEME_CHROME: Record<
+  CodeThemeKey,
+  { bg: string; fg: string; gutter: string; scrollbar: string }
+> = {
+  dark: { bg: '#282c34', fg: '#abb2bf', gutter: 'text-zinc-400', scrollbar: '#7f8896' },
+  light: { bg: '#fafafa', fg: '#383a42', gutter: 'text-zinc-500', scrollbar: '#84848c' },
 }
 
 type LangModule = { default: LanguageRegistration[] }
@@ -143,15 +152,26 @@ export async function getHighlighter(
   return highlighter
 }
 
+/** WCAG AA for body text. Both themes ship comment colors below it. */
+const TOKEN_CONTRAST = 4.5
+
 /**
- * Begin fetching everything needed to highlight `lang` without waiting on it.
- *
- * Called as soon as the route is known so the core, engine, grammar and theme
- * download in parallel with the language's own data chunk, rather than in a
- * second round trip once the code panel finally mounts.
+ * Tokenize `code`, with every color readable on that theme's panel. The build-time tokens
+ * (scripts/gen-tokens.ts) and the live fallback both come from here, so they cannot disagree.
  */
-export function warmHighlighter(lang: string): void {
-  // Failures are ignored here: the code panel asks again and handles them for
-  // real (retrying, then falling back to unhighlighted code).
-  void getHighlighter(lang).catch(() => {})
+export async function highlight(
+  code: string,
+  lang: string,
+  themeKey: CodeThemeKey = 'dark',
+): Promise<ThemedToken[][]> {
+  const theme = CODE_THEMES[themeKey]
+  const highlighter = await getHighlighter(lang, theme)
+  const { bg } = CODE_THEME_CHROME[themeKey]
+  return highlighter
+    .codeToTokens(code, { lang, theme })
+    .tokens.map((line) =>
+      line.map((token) =>
+        token.color ? { ...token, color: readableOn(token.color, bg, TOKEN_CONTRAST) } : token,
+      ),
+    )
 }

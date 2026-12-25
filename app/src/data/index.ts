@@ -15,6 +15,11 @@ export const languages: LanguageMeta[] = [...catalog].sort(
 export const defaultLanguage: LanguageMeta =
   catalog.find((lang) => lang.id === 'python') ?? catalog[0]
 
+/** The entry a URL's language segment names, or the default for a missing or unknown one. */
+export function languageFor(id: unknown): LanguageMeta {
+  return languages.find((lang) => lang.id === id) ?? defaultLanguage
+}
+
 const loaded = new Map<string, LanguageDef>()
 
 /**

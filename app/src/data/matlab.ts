@@ -7,6 +7,7 @@ export const matlab: LanguageDef = {
   titleWord: 'MATLAB',
   article: 'a',
   extensions: ['.m'],
+  aliases: ['octave'],
   accentHex: '#e16737',
   officialUrl: 'https://www.mathworks.com/products/matlab.html',
   shikiLang: 'matlab',
@@ -25,9 +26,9 @@ export const matlab: LanguageDef = {
     {
       id: 'function-def',
       title: 'Function Definition (Main)',
-      body: 'Declares the primary function; the file name must match.',
+      body: 'Declares the primary function; the file name should match.',
       details:
-        'A script file that begins with `function` is a function file, and MATLAB requires the file name (`analyzeData.m`) to match the function name exactly, call the file anything else and MATLAB either refuses to find it or silently runs the wrong thing. This is different from most languages, where the file name is cosmetic.\n\nOlder MATLAB versions required exactly one function per file (with `local functions` as the exception covered below); modern MATLAB relaxed this so scripts can define multiple functions too, but the one-file-one-name rule for the primary function still holds.',
+        'A file that begins with `function` is a function file, and its name (`analyzeData.m`) should match the function name: MATLAB calls it by the file name, so after a mismatch the name written in the code is not the one you call. This is different from most languages, where the file name is cosmetic.\n\nOlder MATLAB versions required exactly one function per file (with `local functions` as the exception covered below); modern MATLAB relaxed this so scripts can define multiple functions too, but the one-file-one-name convention for the primary function still holds.',
       learnMore: 'https://www.mathworks.com/help/matlab/ref/function.html',
       color: 'blue',
       side: 'left',
@@ -77,7 +78,7 @@ export const matlab: LanguageDef = {
       title: 'Control Flow (Loop)',
       body: 'Executes code repeatedly (for, while).',
       details:
-        '`for i = 1:length(processedData)` iterates `i` over each value of the range `1:length(...)`, and (like every block in MATLAB) the loop is terminated with `end` rather than a closing brace. Ranges use `start:stop` (step 1 implied) or `start:step:stop`, and are themselves ordinary row-vector values you can inspect or reuse.\n\nBecause MATLAB is built around whole-array operations, an explicit `for` looping over individual elements is often a sign the same work could be "vectorized" into a single matrix expression instead. Vectorized code is idiomatic and usually faster, so seasoned MATLAB developers reach for loops mainly when the per-element logic cannot be expressed as one.',
+        '`for i = 1:numel(processedData)` iterates `i` over each value of the range `1:numel(...)` (one per element, even in a matrix), and (like every block in MATLAB) the loop is terminated with `end` rather than a closing brace. Ranges use `start:stop` (step 1 implied) or `start:step:stop`, and are themselves ordinary row-vector values you can inspect or reuse.\n\nBecause MATLAB is built around whole-array operations, an explicit `for` looping over individual elements is often a sign the same work could be "vectorized" into a single matrix expression instead. Vectorized code is idiomatic and usually faster, so seasoned MATLAB developers reach for loops mainly when the per-element logic cannot be expressed as one.',
       learnMore: 'https://www.mathworks.com/help/matlab/ref/for.html',
       color: 'red',
       side: 'left',
@@ -108,7 +109,7 @@ export const matlab: LanguageDef = {
       title: 'Local Function Definition',
       body: 'Helper function visible only within this file.',
       details:
-        'A function file may define additional `function` blocks after the primary one; these "local functions" are callable from anywhere else in the same file but are invisible to any other file, giving you private helpers without a separate namespace mechanism. They still each end with their own `end`.\n\n`calculateMean` here is a small local function like this: it takes a vector, sums it, divides by its length, and returns the mean: utility logic factored out of the main function purely for readability, with no risk of colliding with a same-named function elsewhere in a larger project.',
+        'A function file may define additional `function` blocks after the primary one; these "local functions" are callable from anywhere else in the same file but are invisible to any other file, giving you private helpers without a separate namespace mechanism. They still each end with their own `end`.\n\n`calculateMean` here is a small local function like this: it takes an array, sums every element, divides by the element count, and returns the mean: utility logic factored out of the main function purely for readability, with no risk of colliding with a same-named function elsewhere in a larger project.',
       learnMore: 'https://www.mathworks.com/help/matlab/matlab_prog/local-functions.html',
       color: 'purple',
       side: 'left',
@@ -126,17 +127,17 @@ export const matlab: LanguageDef = {
         refs: ['function-def', 'io-args'],
       },
       {
-        code: "    % Vectorized clamp -- no loop in sight, and that's the point\n    result = values;",
+        code: '    % Clamp a matrix: a mask for the ceiling, a loop for the floor\n    result = values;',
         refs: ['comment', 'variable-matrix'],
       },
       { code: '' },
       {
-        code: "    if any(result > hi)\n        disp('Clipping values above the ceiling.');\n        result(result > hi) = hi;\n    end",
+        code: "    if any(result(:) > hi)\n        disp('Clipping values above the ceiling.');\n        result(result > hi) = hi;\n    end",
         refs: ['conditional'],
       },
       { code: '' },
       {
-        code: '    for i = 1:length(result)\n        if result(i) < lo\n            result(i) = lo;\n        end\n    end',
+        code: '    for i = 1:numel(result)\n        if result(i) < lo\n            result(i) = lo;\n        end\n    end',
         refs: ['loop'],
       },
       { code: 'end' },
@@ -153,7 +154,7 @@ export const matlab: LanguageDef = {
         refs: ['function-def', 'io-args'],
       },
       {
-        code: "    % Main function definition, filename must match 'analyzeData.m'",
+        code: "    % Main function definition, filename should match 'analyzeData.m'",
         refs: ['comment'],
       },
       { code: '' },
@@ -173,7 +174,7 @@ export const matlab: LanguageDef = {
       },
       { code: '' },
       {
-        code: '    % Control flow (loop)\n    for i = 1:length(processedData)\n        processedData(i) = sqrt(processedData(i));\n    end',
+        code: '    % Control flow (loop)\n    for i = 1:numel(processedData)\n        processedData(i) = sqrt(processedData(i));\n    end',
         refs: ['comment', 'loop'],
       },
       { code: '' },
@@ -194,7 +195,7 @@ export const matlab: LanguageDef = {
       { code: 'end' },
       { code: '' },
       {
-        code: '% Local function definition (only visible within this file)\nfunction m = calculateMean(v)\n    m = sum(v) / length(v); % Reinventing mean() since every intro course ever\nend',
+        code: '% Local function definition (only visible within this file)\nfunction m = calculateMean(v)\n    m = sum(v(:)) / numel(v); % Reinventing mean() since every intro course ever\nend',
         refs: ['comment', 'local-function'],
       },
     ],

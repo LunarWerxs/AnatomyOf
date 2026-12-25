@@ -1,6 +1,6 @@
 # AnatomyOf: pricing
 
-Last updated: 2026-12-19
+Last updated: {{DATE}}
 
 ## Summary
 
@@ -31,7 +31,7 @@ provide and no bring-your-own-key cost path for an end user or an agentic buyer 
 
 ## What you get for $0
 
-- All 48 language tours and 7 concept pages, minimal and verbose variants.
+- All {{LANGUAGES}} language tours and {{CONCEPTS}} concept pages, minimal and verbose variants.
 - Full interactive UI: color-coded callouts, hover-to-trace, deep-dive modals.
 - Light and dark themes, mobile-responsive layout.
 - Deep-linkable URLs for every language and variant.

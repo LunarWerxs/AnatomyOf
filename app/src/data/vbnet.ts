@@ -7,6 +7,7 @@ export const vbnet: LanguageDef = {
   titleWord: 'VB.NET',
   article: 'a',
   extensions: ['.vb'],
+  aliases: ['visual basic', 'vb'],
   accentHex: '#512bd4',
   officialUrl: 'https://learn.microsoft.com/en-us/dotnet/visual-basic/',
   shikiLang: 'vb',
@@ -61,7 +62,7 @@ export const vbnet: LanguageDef = {
       title: 'Variable declaration (Dim/Const)',
       body: 'Declares variables (`Dim`) and constants (`Const`).',
       details:
-        '`Dim greeting As String = "Hello, VB.NET!"` declares a variable with an explicit type using the `As` clause. With `Option Strict On` (recommended in every project template since VB 2005), the compiler enforces that type and disallows silent narrowing conversions; without it, VB.NET quietly falls back to its dynamically-typed `Variant`-like heritage, for better or worse.\n\n`Const MaxCount As Integer = 3` declares a compile-time constant that cannot be reassigned. Unlike `Dim`, a `Const` must be initialized at declaration and its value must be resolvable at compile time: no calling a function to produce it.',
+        '`Dim greeting As String = "Hello, VB.NET!"` declares a variable with an explicit type using the `As` clause. With `Option Strict On` (worth enabling, since project templates leave it off), the compiler enforces that type and disallows silent narrowing conversions; without it, VB.NET quietly falls back to its dynamically-typed `Variant`-like heritage, for better or worse.\n\n`Const MaxCount As Integer = 3` declares a compile-time constant that cannot be reassigned. Unlike `Dim`, a `Const` must be initialized at declaration and its value must be resolvable at compile time: no calling a function to produce it.',
       learnMore:
         'https://learn.microsoft.com/en-us/dotnet/visual-basic/language-reference/statements/dim-statement',
       color: 'purple',

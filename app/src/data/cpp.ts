@@ -7,6 +7,7 @@ export const cpp: LanguageDef = {
   titleWord: 'C++',
   article: 'a',
   extensions: ['.cpp', '.hpp'],
+  aliases: ['cplusplus', 'c plus plus'],
   accentHex: '#00599c',
   officialUrl: 'https://isocpp.org/',
   shikiLang: 'cpp',
@@ -77,7 +78,7 @@ export const cpp: LanguageDef = {
       title: 'Constructor',
       body: 'Special method to initialize an object.',
       details:
-        'A constructor shares its name with the class and has no return type. `Greeter(string g) { greeting = g; }` runs automatically whenever a `Greeter` is created, giving the new object a chance to set up its member variables before any other code can touch it.\n\nConstructors can be overloaded (multiple constructors with different parameter lists), and C++11 added member initializer lists (`Greeter(string g) : greeting(g) {}`) as the preferred way to initialize fields, since they initialize directly rather than assigning after default construction.',
+        'A constructor shares its name with the class and has no return type. `Greeter(string g) { greeting = g; }` runs automatically whenever a `Greeter` is created, giving the new object a chance to set up its member variables before any other code can touch it.\n\nConstructors can be overloaded (multiple constructors with different parameter lists), and member initializer lists (`Greeter(string g) : greeting(g) {}`) are the preferred way to initialize fields, since they initialize directly rather than assigning after default construction.',
       learnMore: 'https://en.cppreference.com/w/cpp/language/constructor.html',
       color: 'purple',
       side: 'left',

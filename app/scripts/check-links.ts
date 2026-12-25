@@ -10,12 +10,8 @@
  * never answers within the budget is UNVERIFIED, not dead: it is listed and
  * does not fail the run (see link-verdict.ts for the classifier).
  */
-import { loaders } from '../src/data/catalog.generated'
+import { defs as languages } from './defs'
 import { classify } from './link-verdict'
-
-// The browser `languages` export is now lightweight metadata; load the FULL definitions
-// (officialUrl + annotations' learnMore) via the generated loaders to collect every URL.
-const languages = await Promise.all(Object.values(loaders).map((load) => load()))
 
 const urls = new Set<string>()
 for (const lang of languages) {

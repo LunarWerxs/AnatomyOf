@@ -42,12 +42,12 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { splitInline } from '../src/lib/inline'
+import { canonicalUrl, headline, ORIGIN, pageTitle, SITE_TITLE } from '../src/lib/page-meta'
 import type { LanguageDef } from '../src/lib/types'
+import { defs } from './defs'
+import { fillFacts, siteCommit, siteDate } from './site-facts'
 
-const ORIGIN = 'https://anatomyof.lunarwerx.com'
 const DIST = resolve(import.meta.dirname, '..', 'dist')
-const DATA_DIR = resolve(import.meta.dirname, '..', 'src', 'data')
-const LASTMOD = new Date().toISOString().slice(0, 10)
 
 /** Vue reads NODE_ENV when the SSR bundle first imports it; unset, it is the dev build. */
 process.env.NODE_ENV = 'production'
@@ -63,28 +63,6 @@ const plain = (s: string): string =>
     .join('')
     .replace(/\s+/g, ' ')
     .trim()
-
-async function loadDefs(): Promise<LanguageDef[]> {
-  const files = readdirSync(DATA_DIR).filter(
-    (f) => f.endsWith('.ts') && !f.includes('.generated.') && f !== 'index.ts',
-  )
-  const defs: LanguageDef[] = []
-  for (const file of files) {
-    const mod = (await import(pathToFileURL(join(DATA_DIR, file)).href)) as Record<string, unknown>
-    for (const value of Object.values(mod)) {
-      if (value && typeof value === 'object' && 'id' in value && 'annotations' in value) {
-        defs.push(value as LanguageDef)
-      }
-    }
-  }
-  return defs.sort((a, b) => a.id.localeCompare(b.id))
-}
-
-/** "Anatomy of a Python file" / "Anatomy of a Website" — the page's real H1. */
-function headline(def: LanguageDef): string {
-  const noun = def.titleNoun === undefined ? 'file' : def.titleNoun
-  return `Anatomy of ${def.article} ${def.titleWord}${noun ? ` ${noun}` : ''}`.replace(/\s+/g, ' ')
-}
 
 /**
  * A 120-160 character description, built to be DIFFERENT per entry.
@@ -120,18 +98,17 @@ function describe(def: LanguageDef): string {
 /**
  * A link to every other tour, in each page's `<noscript>`.
  *
- * Without this the fifty-five new pages are orphans. The sidebar is built from
- * Reka UI's TabsTrigger, which renders a `<button>`, so there is not one
- * crawlable link between languages anywhere in the interface; a sitemap tells a
- * crawler the URLs exist, but internal links are what tell it they matter and
- * are how it reaches them in the first place.
+ * The sidebar links to every tour as well, but to its variant URLs (`/rust/minimal`),
+ * which are not the ones a search result should show. These name the canonical
+ * page, by its full title.
  *
  * This is the no-JS fallback doing its actual job rather than a trick: the
  * destinations are real pages carrying the same content a reader gets, which is
  * the difference between progressive enhancement and cloaking.
  */
 function indexLinks(all: LanguageDef[], currentId: string): string {
-  const link = (d: LanguageDef) => `<li><a href="${ORIGIN}/${d.id}/">${esc(headline(d))}</a></li>`
+  const link = (d: LanguageDef) =>
+    `<li><a href="${canonicalUrl(d.id)}">${esc(headline(d))}</a></li>`
   const langs = all.filter((d) => d.category !== 'concept' && d.id !== currentId)
   const concepts = all.filter((d) => d.category === 'concept' && d.id !== currentId)
   return (
@@ -162,7 +139,7 @@ function noscriptFor(def: LanguageDef, all: LanguageDef[]): string {
         <h2>${h1}</h2>
         <p>${esc(plain(def.note))}</p>
         ${exts}
-        <p>Every part of the example below is labelled and explained. This page is one of ${'{{TOTAL}}'} annotated tours on AnatomyOf, a free, open-source project by <a href="https://lunarwerx.com/">LunarWerx Studios</a>.</p>
+        <p>Every part of the example below is labelled and explained. This page is one of ${all.length} annotated tours on AnatomyOf, a free, open-source project by <a href="https://lunarwerx.com/">LunarWerx Studios</a>.</p>
         <h2>What is inside ${esc(def.article)} ${esc(def.titleWord)} ${def.titleNoun === undefined ? 'file' : esc(def.titleNoun || 'page')}</h2>
         ${callouts}
         <p><a href="${esc(def.officialUrl)}">Official ${esc(def.titleWord)} site</a> &middot; <a href="${ORIGIN}/">All languages on AnatomyOf</a></p>
@@ -183,7 +160,7 @@ function jsonLdFor(def: LanguageDef, url: string): string {
         description: describe(def),
         url,
         datePublished: '2026-08-23',
-        dateModified: LASTMOD,
+        dateModified: siteDate,
         inLanguage: 'en',
         // The tours are written by the studio, not user-submitted, and an
         // answer engine weighs a named publisher.
@@ -232,7 +209,7 @@ function buildPage(
   all: LanguageDef[],
   app: string,
 ): string {
-  const title = `${headline(def)} | AnatomyOf`
+  const title = pageTitle(def)
   const desc = describe(def)
   let html = shell
 
@@ -241,11 +218,7 @@ function buildPage(
     html = html.replace(from, to)
   }
 
-  swap(
-    '<title>AnatomyOf: Interactive, Annotated Source File Tours</title>',
-    `<title>${esc(title)}</title>`,
-    '<title>',
-  )
+  swap(`<title>${SITE_TITLE}</title>`, `<title>${esc(title)}</title>`, '<title>')
   swap(
     `<link rel="canonical" href="${ORIGIN}/" />`,
     `<link rel="canonical" href="${canonical}" />`,
@@ -283,8 +256,7 @@ function buildPage(
   const nsStart = html.indexOf('<noscript>')
   const nsEnd = html.indexOf('</noscript>', nsStart)
   if (nsStart === -1 || nsEnd === -1) throw new Error('prerender: shell has no <noscript> block')
-  const ns = noscriptFor(def, all).replace('{{TOTAL}}', String(all.length))
-  html = html.slice(0, nsStart) + ns + html.slice(nsEnd + '</noscript>'.length)
+  html = html.slice(0, nsStart) + noscriptFor(def, all) + html.slice(nsEnd + '</noscript>'.length)
 
   // Last, so none of the anchored swaps above can match inside the rendered page.
   return withApp(html, app)
@@ -307,7 +279,6 @@ function write(dir: string, html: string): void {
   writeFileSync(join(dir, 'index.html'), html)
 }
 
-const defs = await loadDefs()
 if (!existsSync(join(DIST, 'index.html'))) {
   throw new Error('prerender: dist/index.html is missing; run vite build first')
 }
@@ -318,18 +289,8 @@ if (!existsSync(SSR_ENTRY)) {
 const { render } = (await import(pathToFileURL(SSR_ENTRY).href)) as {
   render: (url: string) => Promise<string>
 }
-/** Inject live language and concept counts into the root index.html without touching `shell`. */
-function withRootCounts(html: string, defs: LanguageDef[]): string {
-  const langCount = defs.filter((d) => d.category !== 'concept').length
-  const conceptCount = defs.filter((d) => d.category === 'concept').length
-  return html
-    .replaceAll('48 programming languages', `${langCount} programming languages`)
-    .replaceAll('48 languages', `${langCount} languages`)
-    .replaceAll('7 concept pages', `${conceptCount} concept pages`)
-}
-
 // The front page is the default tour, rendered like every other.
-writeFileSync(join(DIST, 'index.html'), withRootCounts(withApp(shell, await render('/')), defs))
+writeFileSync(join(DIST, 'index.html'), withApp(shell, await render('/')))
 
 let pages = 0
 const urls: Array<{ loc: string; priority: string }> = [
@@ -341,7 +302,7 @@ const urls: Array<{ loc: string; priority: string }> = [
 ]
 
 for (const def of defs) {
-  const canonical = `${ORIGIN}/${def.id}/`
+  const canonical = canonicalUrl(def.id)
   const firstView = await render(`/${def.id}/`)
   // A code page with no rows means gen-tokens skipped it: the reader would get an empty panel
   // and download the whole highlighter to fill it.
@@ -368,7 +329,7 @@ const sitemap = [
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ...urls.map(
     (u) =>
-      `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n` +
+      `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${siteDate}</lastmod>\n` +
       `    <changefreq>monthly</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`,
   ),
   '</urlset>',
@@ -399,12 +360,12 @@ if (existsSync(llmsPath)) {
     '',
     ...defs
       .filter((d) => d.category !== 'concept')
-      .map((d) => `- [${headline(d)}](${ORIGIN}/${d.id}/): ${plain(d.note)}`),
+      .map((d) => `- [${headline(d)}](${canonicalUrl(d.id)}): ${plain(d.note)}`),
     '',
     '### Concept tours',
     ...defs
       .filter((d) => d.category === 'concept')
-      .map((d) => `- [${headline(d)}](${ORIGIN}/${d.id}/): ${plain(d.note)}`),
+      .map((d) => `- [${headline(d)}](${canonicalUrl(d.id)}): ${plain(d.note)}`),
     '',
   ].join('\n')
   // Insert before the trailing Links section so that stays last.
@@ -412,6 +373,51 @@ if (existsSync(llmsPath)) {
   llms = llms.includes(marker) ? llms.replace(marker, `${listing}${marker}`) : llms + listing
   writeFileSync(llmsPath, llms)
 }
+
+// The plain-text files in public/ are copied into dist as written, placeholders included. The
+// shell had its own filled by Vite, and anything still unfilled there stops the build here.
+for (const file of readdirSync(DIST).filter((name) => /\.(md|txt|html)$/.test(name))) {
+  const path = join(DIST, file)
+  writeFileSync(path, fillFacts(readFileSync(path, 'utf8')))
+}
+
+/**
+ * What GitHub Pages serves, with status 404, for any address that is not a file. Plain HTML: a
+ * mistyped link needs a way on, not an app that would have to guess which tour was meant.
+ */
+function notFoundPage(): string {
+  const list = (items: LanguageDef[]) =>
+    `<ul>${items.map((d) => `<li><a href="/${d.id}/">${esc(d.name)}</a></li>`).join('')}</ul>`
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found | AnatomyOf</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:4rem auto;padding:0 1.25rem}
+ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}
+a{display:inline-block;padding:.15rem 0}
+</style>
+</head>
+<body>
+<main>
+<h1>There is no page here</h1>
+<p>The address may be mistyped, or the page may have moved. <a href="/">Go to the AnatomyOf front page</a>, or pick a tour.</p>
+<h2>Languages</h2>
+${list(defs.filter((d) => d.category !== 'concept'))}
+<h2>Concepts</h2>
+${list(defs.filter((d) => d.category === 'concept'))}
+</main>
+</body>
+</html>
+`
+}
+writeFileSync(join(DIST, '404.html'), notFoundPage())
+writeFileSync(join(DIST, 'build.txt'), `${siteCommit}\n`)
 
 console.log(
   `prerender: ${pages + 1} pages rendered for ${defs.length} entries, sitemap lists ${urls.length}` +

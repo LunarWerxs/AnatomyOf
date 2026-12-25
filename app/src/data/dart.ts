@@ -162,7 +162,7 @@ export const dart: LanguageDef = {
       { code: 'const double pi = 3.14159;', refs: ['variable'] },
       { code: '' },
       {
-        code: '/// A class to represent a circle.\n/// Not to be confused with a Flutter Circle(), which is also a circle.',
+        code: '/// A class to represent a circle.\n/// Not to be confused with a Flutter CircleAvatar, which is also a circle.',
         refs: ['comment'],
       },
       { code: 'class Circle {', refs: ['class'] },

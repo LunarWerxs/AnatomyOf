@@ -57,7 +57,7 @@ export const elixir: LanguageDef = {
       title: 'Struct definition',
       body: 'Defines a map with a fixed set of keys using `defstruct`.',
       details:
-        "`defstruct` declares the struct associated with the enclosing module: a bare `%ModuleName{}` map whose keys are fixed at compile time. Keys can be given default values (`defstruct [:id, :name, role: @default_role]`), and any key omitted at construction falls back to its default or `nil`.\n\nUnlike a plain map, a struct carries a `__struct__` field naming its module, which lets `Enumerable`, `Inspect`, and other protocols dispatch differently for structs than for ordinary maps: and it is why you cannot add a key to a struct that wasn't declared in `defstruct`, even accidentally.",
+        "`defstruct` declares the struct associated with the enclosing module: a bare `%ModuleName{}` map whose keys are fixed at compile time. Keys can be given default values (`defstruct [:id, :name, role: @default_role]`), and any key omitted at construction falls back to its default or `nil`.\n\nUnlike a plain map, a struct carries a `__struct__` field naming its module, which lets `Enumerable`, `Inspect`, and other protocols dispatch differently for structs than for ordinary maps: and it is why `%User{}` and `%{user | ...}` syntax reject a key that wasn't declared in `defstruct` (though `Map.put/3` will happily sneak one in).",
       learnMore: 'https://hexdocs.pm/elixir/structs.html',
       color: 'purple',
       side: 'right',
@@ -97,7 +97,7 @@ export const elixir: LanguageDef = {
       title: 'String interpolation',
       body: 'Embedding expressions in strings using `#{}`.',
       details:
-        'Inside a double-quoted string, `#{expression}` is evaluated and its result is converted to a string (via the `String.Chars` protocol) and spliced into place. `"#{greeting}, #{name}!"` builds a single binary at runtime from the surrounding literal text and the two interpolated values.\n\nInterpolation only works in double-quoted strings and sigils that support it (like `~s""`); single-quoted values in Elixir are charlists, not strings, and do not interpolate the same way.',
+        'Inside a double-quoted string, `#{expression}` is evaluated and its result is converted to a string (via the `String.Chars` protocol) and spliced into place. `"#{greeting}, #{name}!"` builds a single binary at runtime from the surrounding literal text and the two interpolated values.\n\nInterpolation also works in lowercase sigils such as `~s""`, but not uppercase ones like `~S""`; single-quoted values in Elixir are charlists, not strings, so interpolating inside them builds a charlist.',
       learnMore: 'https://hexdocs.pm/elixir/String.html',
       color: 'orange',
       side: 'right',

@@ -4,7 +4,7 @@
 
 A free, interactive guide to programming language syntax. Point at any part of a source file and see what it is called and what it does, in dozens of languages.
 
-**[Open AnatomyOf](https://anatomyof.lunarwerx.com)** · [Python](https://anatomyof.lunarwerx.com/#/python/verbose) · [Rust](https://anatomyof.lunarwerx.com/#/rust/verbose) · [FAQ](#-faq)
+**[Open AnatomyOf](https://anatomyof.lunarwerx.com)** · [Python](https://anatomyof.lunarwerx.com/python/verbose) · [Rust](https://anatomyof.lunarwerx.com/rust/verbose) · [FAQ](#-faq)
 
 [![Stars](https://img.shields.io/github/stars/LunarWerxs/AnatomyOf?color=f6b02e)](https://github.com/LunarWerxs/AnatomyOf/stargazers) [![Discord](https://img.shields.io/badge/Discord-join_the_community-5865F2?logo=discord&logoColor=white)](https://discord.gg/PsWpeNUzhk)
 
@@ -25,11 +25,15 @@ bun install
 bun run dev      # http://localhost:5173
 bun run build    # type-check + production build
 bun run check    # bun lint/fmt + grammar/example checks
+bun run test     # unit tests
+bun run test:browser   # after a build: the site in Chromium, Firefox and WebKit
+bun run check:compile  # each example through its own compiler, where installed
 ```
 
 The live site is built and deployed by GitHub Actions in the companion
 [anatomyof.github.io](https://github.com/AnatomyOf/anatomyof.github.io) repo, which builds
-this repo's `app/` on a schedule and on demand.
+this repo's `app/` on a schedule and whenever CI passes on `main`. Every deploy carries the
+commit it was built from at [`/build.txt`](https://anatomyof.lunarwerx.com/build.txt).
 
 ## ➕ Adding a language
 
@@ -57,6 +61,7 @@ Everything is data-driven, one file per language in `app/src/data/`:
    regenerate the catalog and lazy-loader map. The sidebar's **Languages** group is sorted
    by `popularity` (TIOBE Index position; lower = higher up, with a documented convention
    for entries TIOBE can't rank). Concepts omit `popularity` and keep their curated order.
+   Add `aliases` for other names people search for (`golang`, `c sharp`).
 
 > Brand assets (favicon, social card, in-app mark) are all generated from
 > `app/public/logo.svg` via `bun run scripts/gen-brand.ts`.
@@ -114,12 +119,15 @@ candidates with what each would cost, and the gotchas worth knowing before touch
 <details>
 <summary>What the site counts</summary>
 
-On page load the site sends one anonymous visit ping to LunarWerx's own endpoint
-(`studio.connections.icu`): a random visitor id kept in `localStorage`. Server-side it
-becomes a daily-uniques count (with coarse country) that expires after 90 days.
+The live site uses no cookies. Once per browser session it sends one anonymous visit ping to
+LunarWerx's own endpoint (`studio.connectionsapi.com`): a random visitor id kept in
+`localStorage`, the browser language, the time zone, the site the visit came from (never the
+page), and whether this is a first visit. Server-side it becomes a daily-uniques count (with
+coarse country) that expires after 90 days. It also loads the cookieless ARGUS analytics pixel
+(`analytics.connectionsapi.com`), which counts page views and feature use.
 
-AnatomyOf collects anonymous usage statistics (such as page views, the version in use and
-which features are used) to see what people use and improve it.
+Neither runs when Do Not Track or Global Privacy Control is on, in development, or on your own
+copy of the site.
 
 </details>
 
@@ -170,8 +178,8 @@ a code window with clickable, color-coded callouts, a separate deep-dive modal p
 minimal and verbose variants, and light/dark themes.
 
 **Is my data sent anywhere?**
-On page load AnatomyOf sends one anonymous visit ping (a random visitor id in localStorage,
-plus a coarse country) to LunarWerx's own endpoint. It expires after 90 days.
+Only anonymous visit statistics, without cookies, and nothing at all when Do Not Track or
+Global Privacy Control is on. See "Privacy," above, for exactly what is sent.
 
 **Which languages does it cover?**
 Dozens, from mainstream ones like Python, Rust, and TypeScript to less common picks such as

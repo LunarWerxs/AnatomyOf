@@ -7,6 +7,7 @@ export const wasm: LanguageDef = {
   titleWord: 'WebAssembly',
   article: 'a',
   extensions: ['.wat', '.wasm'],
+  aliases: ['wat'],
   accentHex: '#654ff0',
   officialUrl: 'https://webassembly.org/',
   shikiLang: 'wasm',
@@ -87,7 +88,7 @@ export const wasm: LanguageDef = {
       title: 'Export definition',
       body: "Makes a module's function, memory, table, or global visible to the host.",
       details:
-        '`(export "add" (func $add))` gives the host-visible name `"add"` to an internal function, which is how JavaScript\'s `WebAssembly.instantiate` (or any other embedder) gets a handle to call into the module after instantiation. Memories, tables, and globals can be exported the same way.\n\nExports are the mirror image of imports: together they define a module\'s entire public surface area. A function that is never exported and never called via `start` is effectively dead code from the host\'s perspective, even though the validator will happily accept it.',
+        '`(export "add" (func $add))` gives the host-visible name `"add"` to an internal function, which is how JavaScript\'s `WebAssembly.instantiate` (or any other embedder) gets a handle to call into the module after instantiation. Memories, tables, and globals can be exported the same way.\n\nExports are the mirror image of imports: together they define a module\'s entire public surface area. A function that nothing can reach (not exported, not the `start` function, never called or placed in a table) is effectively dead code, even though the validator will happily accept it.',
       learnMore: 'https://webassembly.github.io/spec/core/syntax/modules.html#exports',
       color: 'orange',
       side: 'left',
@@ -144,7 +145,7 @@ export const wasm: LanguageDef = {
                 id: 'fn',
                 ref: 'function',
                 title: '(func $add ...)',
-                sub: 'no registers, no variables to name',
+                sub: 'no registers, operands go on a stack',
                 rows: [
                   { label: 'i32.const 2      push', ref: 'stack' },
                   { label: 'i32.const 3      push', ref: 'stack' },

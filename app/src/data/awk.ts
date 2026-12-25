@@ -17,7 +17,7 @@ export const awk: LanguageDef = {
       title: 'Shebang',
       body: 'Specifies the interpreter path (optional, for executable scripts).',
       details:
-        'The shebang (`#!`) must be the very first bytes of the file. On Unix-like systems the kernel reads it to pick the interpreter, so `#!/usr/bin/awk -f` hands the rest of the file to `awk` as a `-f` script when it is invoked directly, e.g. `./report.awk` after `chmod +x`.\n\nIt is entirely optional when you instead run `awk -f report.awk data.txt`, and it is skipped over as an ordinary comment if the interpreter is invoked explicitly. AWK predates most of the languages that borrowed its shebang convention, having shipped with Unix since 1977. It was extracting fields out of text files before "data engineering" was a job title.',
+        'The shebang (`#!`) must be the very first bytes of the file. On Unix-like systems the kernel reads it to pick the interpreter, so `#!/usr/bin/awk -f` hands the rest of the file to `awk` as a `-f` script when it is invoked directly, e.g. `./report.awk` after `chmod +x`.\n\nIt is entirely optional when you instead run `awk -f report.awk data.txt`, and it is skipped over as an ordinary comment if the interpreter is invoked explicitly. The shebang is a Unix kernel feature, not AWK\'s own, and AWK, born in 1977, is actually older than it. It was extracting fields out of text files before "data engineering" was a job title.',
       learnMore: 'https://en.wikipedia.org/wiki/Shebang_(Unix)',
       color: 'slate',
       side: 'left',

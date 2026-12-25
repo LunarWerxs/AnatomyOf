@@ -79,7 +79,7 @@ export const solidity: LanguageDef = {
       title: 'Constructor',
       body: 'An optional function executed once upon deployment.',
       details:
-        '`constructor` runs exactly once, at deployment, and is not part of the deployed runtime bytecode -- it only exists in the creation transaction. It is commonly used to set immutable configuration, assign an initial owner, or seed state variables from constructor arguments.\n\nParameters marked `immutable` can only be assigned in the constructor (or at declaration) and are then baked directly into the bytecode rather than read from storage, saving a `SLOAD` on every later access.',
+        '`constructor` runs exactly once, at deployment, and is not part of the deployed runtime bytecode -- it only exists in the creation transaction. It is commonly used to set immutable configuration, assign an initial owner, or seed state variables from constructor arguments.\n\nState variables marked `immutable` can only be assigned in the constructor (or at declaration) and are then baked directly into the bytecode rather than read from storage, saving a `SLOAD` on every later access.',
       learnMore: 'https://docs.soliditylang.org/en/latest/contracts.html#constructors',
       color: 'teal',
       side: 'left',
@@ -110,7 +110,7 @@ export const solidity: LanguageDef = {
       title: 'Function definition',
       body: 'Executable units of code within the contract.',
       details:
-        'Functions declare visibility (`public`, `external`, `internal`, `private`) and optional state-mutability (`view`, `pure`, `payable`). `external` functions can only be called from outside the contract and are slightly cheaper to call than `public` because arguments are read directly from calldata instead of copied to memory.\n\n`payable` allows a function to receive Ether alongside the call; omitting it makes the compiler reject any transaction that tries to send value to that function, which is a deliberate safety default rather than an oversight.',
+        'Functions declare visibility (`public`, `external`, `internal`, `private`) and optional state-mutability (`view`, `pure`, `payable`). `external` functions can only be called from outside the contract and are slightly cheaper to call than `public` because arguments are read directly from calldata instead of copied to memory.\n\n`payable` allows a function to receive Ether alongside the call; omitting it makes the compiled contract revert any transaction that tries to send value to that function, which is a deliberate safety default rather than an oversight.',
       learnMore: 'https://docs.soliditylang.org/en/latest/contracts.html#functions',
       color: 'amber',
       side: 'left',
@@ -133,7 +133,7 @@ export const solidity: LanguageDef = {
         refs: ['contract'],
       },
       {
-        code: '    address public owner; // "private" storage everyone can still read',
+        code: '    address public owner; // on-chain storage everyone can read',
         refs: ['state-variable'],
       },
       { code: '' },

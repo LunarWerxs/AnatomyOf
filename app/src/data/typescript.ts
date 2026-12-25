@@ -7,6 +7,7 @@ export const typescript: LanguageDef = {
   titleWord: 'TypeScript',
   article: 'a',
   extensions: ['.ts'],
+  aliases: ['ts'],
   accentHex: '#3178c6',
   officialUrl: 'https://www.typescriptlang.org/',
   shikiLang: 'typescript',
@@ -88,7 +89,7 @@ export const typescript: LanguageDef = {
       title: 'Function definition',
       body: 'A standalone function with type annotations.',
       details:
-        "`function logPerson(person: Person): void { ... }` annotates both the parameter's type and the function's return type. `void` signals the function returns no usable value; calling it for its return value is a type error, though the function may still execute a `return;` with no expression.\n\nBecause `person` is typed as `Person`, the compiler accepts any object with a compatible shape at the call site: an `Employee` instance qualifies automatically thanks to structural typing, with no explicit conversion or upcast needed. Optional parameters (`age?: number`) and default values (`age: number = 0`) can further refine a function's accepted arguments.",
+        "`function logPerson(person: Person): void { ... }` annotates both the parameter's type and the function's return type. `void` signals the function returns no usable value; testing that result for truthiness, for example, is a type error, though the function may still execute a `return;` with no expression.\n\nBecause `person` is typed as `Person`, the compiler accepts any object with a compatible shape at the call site: an `Employee` instance qualifies automatically thanks to structural typing, with no explicit conversion or upcast needed. Optional parameters (`age?: number`) and default values (`age: number = 0`) can further refine a function's accepted arguments.",
       learnMore: 'https://www.typescriptlang.org/docs/handbook/2/functions.html',
       color: 'red',
       side: 'left',
@@ -120,7 +121,7 @@ export const typescript: LanguageDef = {
       title: 'Type inference',
       body: 'The compiler automatically determines the type when not explicitly specified.',
       details:
-        '`const message = "TypeScript is a superset of JavaScript."` has no annotation, yet the compiler still infers `message` has the literal-widened type `string` from its initializer, and will flag any later attempt to assign a number to it. Inference also flows through function return types, array literals, and generic type arguments when they are not written explicitly.\n\nUnder `strict` mode (the recommended baseline, enabled via `"strict": true` in `tsconfig.json`), inference becomes stricter still: variables with no initializer and no annotation are treated as implicitly `any` only if `noImplicitAny` is off, and `strictNullChecks` means `null`/`undefined` are not silently assignable to other inferred types. Relying on inference for local variables is idiomatic TypeScript; explicit annotations are reserved for places inference cannot reach.',
+        '`const message = "TypeScript is a superset of JavaScript."` has no annotation, yet the compiler still infers a type for `message` from its initializer (for a `const`, the literal type of that exact string), and will flag any attempt to use it where a number is expected. Inference also flows through function return types, array literals, and generic type arguments when they are not written explicitly.\n\nUnder `strict` mode (the recommended baseline, enabled via `"strict": true` in `tsconfig.json`), inference becomes stricter still: variables with no initializer and no annotation are treated as implicitly `any` only if `noImplicitAny` is off, and `strictNullChecks` means `null`/`undefined` are not silently assignable to other inferred types. Relying on inference for local variables is idiomatic TypeScript; explicit annotations are reserved for places inference cannot reach.',
       learnMore: 'https://www.typescriptlang.org/docs/handbook/type-inference.html',
       color: 'indigo',
       side: 'right',
@@ -181,7 +182,7 @@ export const typescript: LanguageDef = {
         refs: ['class'],
       },
       { code: '', refs: ['class'] },
-      { code: '  // Constructor with parameter properties', refs: ['class', 'constructor'] },
+      { code: '  // Constructor with explicit assignments', refs: ['class', 'constructor'] },
       {
         code: '  constructor(name: string, age: number, id: number) {',
         refs: ['class', 'constructor'],
@@ -237,7 +238,7 @@ export const typescript: LanguageDef = {
         code: 'const message = "TypeScript is a superset of JavaScript, and of my patience.";',
         refs: ['type-inference'],
       },
-      { code: 'console.log(message); // inferred as string, no cap needed' },
+      { code: 'console.log(message); // inferred as that exact string, no cap needed' },
     ],
   },
 }

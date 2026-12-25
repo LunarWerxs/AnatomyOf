@@ -135,6 +135,10 @@ defineProps<{
               >
               <span
                 class="rounded-md border border-zinc-300 px-3 py-1.5 text-[11px] font-semibold text-zinc-600 dark:border-zinc-600 dark:text-zinc-300"
+                >↞ Reply All</span
+              >
+              <span
+                class="rounded-md border border-zinc-300 px-3 py-1.5 text-[11px] font-semibold text-zinc-600 dark:border-zinc-600 dark:text-zinc-300"
                 >↪ Forward</span
               >
             </div>

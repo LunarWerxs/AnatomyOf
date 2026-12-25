@@ -7,6 +7,7 @@ export const powershell: LanguageDef = {
   titleWord: 'PowerShell',
   article: 'a',
   extensions: ['.ps1'],
+  aliases: ['pwsh'],
   accentHex: '#2671be',
   officialUrl: 'https://learn.microsoft.com/en-us/powershell/',
   shikiLang: 'powershell',
@@ -38,7 +39,7 @@ export const powershell: LanguageDef = {
       title: 'Variable declaration ($)',
       body: 'Starts with `$`, dynamically typed.',
       details:
-        'Every variable name is prefixed with `$` and requires no declared type. `$target = "World"` and `$target = 3.14` are both valid, and the underlying .NET type is inferred at assignment. Optional type constraints like `[int]$count = 0` add a static check without changing the dynamic-by-default model.\n\nVariables are scoped to the block or script that creates them by default, but scope modifiers such as `$script:name`, `$global:name`, and `$local:name` let a script explicitly reach outside or restrict access to the current scope.',
+        'Every variable name is prefixed with `$` and requires no declared type. `$target = "World"` and `$target = 3.14` are both valid, and the underlying .NET type is inferred at assignment. Optional type constraints like `[int]$count = 0` make PowerShell convert or reject values at runtime without changing the dynamic-by-default model.\n\nVariables are scoped to the script, function, or script block scope that creates them (`if` and loop blocks open no new scope), but scope modifiers such as `$script:name`, `$global:name`, and `$local:name` let a script explicitly reach outside or restrict access to the current scope.',
       learnMore:
         'https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_variables',
       color: 'green',
@@ -60,7 +61,7 @@ export const powershell: LanguageDef = {
       title: 'Function definition (function)',
       body: 'Defines a reusable block of code.',
       details:
-        'The `function` keyword binds a name and a script block together; the body executes each time the function is called. Function names conventionally follow the `Verb-Noun` pattern used by built-in cmdlets, drawn from a small set of approved verbs (`Get`, `Set`, `New`, `Remove`, and so on) that `Get-Verb` lists.\n\nFollowing that convention is not just style: it is what lets a custom function behave and discover like a real cmdlet, including showing up correctly in tab completion and `Get-Command` output alongside built-ins.',
+        'The `function` keyword binds a name and a script block together; the body executes each time the function is called. Function names conventionally follow the `Verb-Noun` pattern used by built-in cmdlets, drawn from a small set of approved verbs (`Get`, `Set`, `New`, `Remove`, and so on) that `Get-Verb` lists.\n\nFollowing that convention is more than style: it lets a custom function read like a real cmdlet and be found with `Get-Command -Verb` or `-Noun`, and unapproved verbs earn a warning when a module is imported.',
       learnMore:
         'https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions',
       color: 'purple',

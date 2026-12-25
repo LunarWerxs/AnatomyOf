@@ -20,15 +20,8 @@
   --sb-thumb: rgb(63 63 70); /* zinc-700 */
 }
 
-/* Scrollable but with no visible scrollbar (code panel) */
-@utility no-scrollbar {
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-/* Slim, theme-adaptive scrollbar (sidebar, main page) */
+/* Slim, theme-adaptive scrollbar (sidebar, main page, and the code and diagram panels, which
+   set their own --sb-thumb because a code window keeps its colors in both themes) */
 @utility slim-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--sb-thumb) transparent;

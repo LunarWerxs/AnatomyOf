@@ -7,6 +7,7 @@ export const pascal: LanguageDef = {
   titleWord: 'Object Pascal',
   article: 'an',
   extensions: ['.pas', '.pp'],
+  aliases: ['delphi', 'free pascal'],
   accentHex: '#2563eb',
   officialUrl: 'https://www.freepascal.org/',
   shikiLang: 'pascal',
@@ -166,7 +167,7 @@ export const pascal: LanguageDef = {
       { code: 'begin', refs: ['main-block'] },
       {
         code: "  Greeter := TGreeter.Create('Object Pascal');",
-        refs: ['assignment', 'method-declaration'],
+        refs: ['assignment'],
       },
       { code: '  try', refs: ['try-finally'] },
       { code: '    WriteLn(Greeter.Message);' },

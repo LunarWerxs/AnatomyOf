@@ -57,7 +57,7 @@ export const cobol: LanguageDef = {
       title: 'Working-Storage Section',
       body: "Allocates memory for variables and constants that persist for the program's run.",
       details:
-        'Items declared in `WORKING-STORAGE SECTION` are allocated once and retain their values across the whole run (or, in a called subprogram, across calls unless it terminates), closer in spirit to static storage than to stack locals. Each item is a fixed-width field whose size is fully determined at compile time by its `PICTURE` clause.\n\nBecause COBOL has no dynamic heap allocation in the C sense, `WORKING-STORAGE` is where nearly all of a traditional program\'s "variables" live, initialized with `VALUE` clauses rather than assignment statements executed at runtime.',
+        'Items declared in `WORKING-STORAGE SECTION` are allocated once and retain their values across the whole run (or, in a called subprogram, across calls unless it terminates), closer in spirit to static storage than to stack locals. Each item is a fixed-width field whose size is fully determined at compile time by its `PICTURE` clause.\n\nBecause traditional COBOL rarely allocates memory at run time (`ALLOCATE` and `FREE` only arrived in COBOL 2002), `WORKING-STORAGE` is where nearly all of a traditional program\'s "variables" live, initialized with `VALUE` clauses rather than assignment statements executed at runtime.',
       learnMore: 'https://gnucobol.sourceforge.io/doc/gnucobol.html#Working_002dStorage-Section',
       color: 'purple',
       side: 'right',
@@ -136,16 +136,16 @@ export const cobol: LanguageDef = {
     ],
     verbose: [
       {
-        code: '       IDENTIFICATION DIVISION.                    *> Division header',
+        code: '       IDENTIFICATION DIVISION.           *> Division header',
         refs: ['identification-division'],
       },
       {
-        code: '       PROGRAM-ID.    HelloWorld.                  *> Program name',
+        code: '       PROGRAM-ID.    HelloWorld.         *> Program name',
         refs: ['program-id'],
       },
       { code: '' },
       {
-        code: '       ENVIRONMENT DIVISION.        *> Describes the computer environment',
+        code: '       ENVIRONMENT DIVISION.       *> Describes the computer setup',
         refs: ['environment-division'],
       },
       {
@@ -158,11 +158,11 @@ export const cobol: LanguageDef = {
       },
       { code: '' },
       {
-        code: '       DATA DIVISION.                        *> Defines data structures',
+        code: '       DATA DIVISION.              *> Defines data structures',
         refs: ['data-division'],
       },
       {
-        code: '       WORKING-STORAGE SECTION.              *> Memory for variables',
+        code: '       WORKING-STORAGE SECTION.    *> Memory for variables',
         refs: ['data-division', 'working-storage'],
       },
       {
@@ -179,7 +179,7 @@ export const cobol: LanguageDef = {
       },
       { code: '' },
       {
-        code: '       PROCEDURE DIVISION.               *> Contains the executable code',
+        code: '       PROCEDURE DIVISION.         *> The executable code',
         refs: ['procedure-division'],
       },
       {
@@ -187,15 +187,15 @@ export const cobol: LanguageDef = {
         refs: ['paragraph'],
       },
       {
-        code: '           DISPLAY WS-GREETING.              *> Statement with verb',
+        code: '           DISPLAY WS-GREETING.        *> Statement with verb',
         refs: ['statement'],
       },
       {
-        code: '           MOVE WS-NUMBER TO WS-RESULT.       *> Data manipulation verb',
+        code: '           MOVE WS-NUMBER TO WS-RESULT. *> Data movement verb',
         refs: ['statement'],
       },
       {
-        code: '           ADD 50 TO WS-RESULT.               *> Arithmetic verb',
+        code: '           ADD 50 TO WS-RESULT.        *> Arithmetic verb',
         refs: ['statement'],
       },
       {
@@ -203,11 +203,11 @@ export const cobol: LanguageDef = {
         refs: ['statement'],
       },
       {
-        code: "           DISPLAY 'Compiles clean, ships in Q3 -- some things never change.'.",
+        code: "           DISPLAY 'Compiles clean, ships in Q3, as always.'.",
         refs: ['statement'],
       },
       {
-        code: '           STOP RUN.                            *> End of program',
+        code: '           STOP RUN.                   *> End of program',
         refs: ['statement'],
       },
       { code: '' },
@@ -216,7 +216,7 @@ export const cobol: LanguageDef = {
         refs: ['comment'],
       },
       {
-        code: '      * Legacy code review policy: if it still runs, it\'s "legacy-certified", not "outdated".',
+        code: '      * Review policy: if it runs, it\'s "legacy", not "outdated".',
         refs: ['comment'],
       },
     ],

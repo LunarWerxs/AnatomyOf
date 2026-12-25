@@ -50,8 +50,65 @@ jobs:
         working-directory: app
         run: git diff --exit-code src/data/catalog.generated.ts
 
+      # Regenerated from scratch, the prebuilt highlighting has to match what reuse produced.
+      - name: Check prebuilt highlighting is reproducible
+        working-directory: app
+        run: |
+          cp -r src/data/tokens.generated /tmp/first
+          bun run gen:tokens && diff -r /tmp/first src/data/tokens.generated
+
       - name: Python launcher tests
         run: python -m unittest scripts/test_run_deps.py
+
+  # The site as a reader gets it: the built files, served the way GitHub Pages serves them, in the
+  # three browser engines (app/e2e/site.e2e.ts).
+  browser:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Install dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        working-directory: app
+        run: bun run build
+
+      - name: Install browsers
+        working-directory: app
+        run: bunx playwright install --with-deps chromium firefox webkit
+
+      - name: Browser checks
+        working-directory: app
+        run: bun run test:browser
+
+  # Pings the anatomyof.github.io repo to rebuild and redeploy the live site, only once this commit
+  # has passed everything above. This is optional plumbing: it only fires if a PAGES_DISPATCH_TOKEN
+  # secret (a PAT with `repo` scope on AnatomyOf/anatomyof.github.io) is present. Without it, the
+  # step is skipped (green, no noise) and the site still redeploys on the Pages repo's own schedule.
+  # The tested commit travels along as client_payload.sha, and dist/build.txt says which one is live.
+  pages:
+    needs: [test, browser]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.PAGES_DISPATCH_TOKEN }}
+    steps:
+      - name: Notify Pages repo to rebuild
+        if: ${{ env.TOKEN != '' }}
+        run: |
+          curl -sS --fail-with-body --retry 3 -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/AnatomyOf/anatomyof.github.io/dispatches \
+            -d "{\"event_type\":\"build\",\"client_payload\":{\"sha\":\"$GITHUB_SHA\"}}"
 
   # `bun run check:links` probes every outbound URL in the data files against the
   # live web, so it is network-dependent in a way the PR gate must not be: the

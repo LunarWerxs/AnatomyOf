@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 
 withDefaults(
   defineProps<{
@@ -11,6 +11,8 @@ withDefaults(
     headerClass?: string
     /** Fixed/animated height for the body container (CodePanel); omit for auto 0fr/1fr grid collapse. */
     bodyHeight?: string
+    /** Names that body, which scrolls sideways when its content is wider than the window. */
+    bodyLabel?: string
   }>(),
   {
     windowClass:
@@ -18,12 +20,13 @@ withDefaults(
     windowStyle: undefined,
     headerClass: 'border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800',
     bodyHeight: undefined,
+    bodyLabel: undefined,
   },
 )
 
-const collapsed = defineModel<boolean>('collapsed', { default: false })
-const shaking = defineModel<boolean>('shaking', { default: false })
-const party = defineModel<boolean>('party', { default: false })
+const collapsed = ref(false)
+const shaking = ref(false)
+const party = ref(false)
 
 const emit = defineEmits<{
   green: []
@@ -73,6 +76,7 @@ onBeforeUnmount(() => {
         class="size-3 cursor-pointer rounded-full bg-[#febc2e] transition-transform hover:scale-110"
         title="Minimise"
         :aria-label="collapseLabel"
+        :aria-expanded="!collapsed"
         @click="toggleCollapsed"
       />
       <button
@@ -85,7 +89,16 @@ onBeforeUnmount(() => {
       <slot name="header" />
     </div>
 
-    <div v-if="bodyHeight !== undefined" class="no-scrollbar overflow-x-auto">
+    <!-- Focusable, so the arrow keys reach what does not fit, and with a scrollbar that shows
+         there is more. Vertical overflow stays hidden: it only exists while a height animates. -->
+    <div
+      v-if="bodyHeight !== undefined"
+      class="slim-scrollbar overflow-x-auto overflow-y-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500"
+      role="region"
+      :aria-label="bodyLabel"
+      :tabindex="collapsed ? -1 : 0"
+      :inert="collapsed"
+    >
       <div
         class="transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
         :style="{ height: collapsed ? '0px' : bodyHeight }"
@@ -98,7 +111,7 @@ onBeforeUnmount(() => {
       class="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
       :style="{ gridTemplateRows: collapsed ? '0fr' : '1fr' }"
     >
-      <div class="overflow-hidden">
+      <div class="overflow-hidden" :inert="collapsed">
         <slot :party="party" />
       </div>
     </div>

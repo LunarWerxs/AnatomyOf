@@ -17,7 +17,7 @@ export const zig: LanguageDef = {
       title: 'Comment',
       body: 'Single-line (//) or doc comments (///), ignored by the compiler.',
       details:
-        'A double slash starts a comment that runs to the end of the line -- Zig has no block comment syntax, so every comment is single-line by construction. Three slashes (`///`) mark a doc comment attached to the declaration immediately below it, and two slashes with a bang (`//!`) write a doc comment for the containing file or module itself.\n\nDoc comments are picked up by `zig autodoc` to generate reference documentation directly from source. Because there is no `/* ... */` form, commenting out a block means prefixing every line, which nudges toward small, deletable comments rather than large ones that quietly rot.',
+        'A double slash starts a comment that runs to the end of the line -- Zig has no block comment syntax, so every comment is single-line by construction. Three slashes (`///`) mark a doc comment attached to the declaration immediately below it, and two slashes with a bang (`//!`) write a doc comment for the containing file or module itself.\n\nDoc comments are picked up by Autodoc (`-femit-docs`) to generate reference documentation directly from source. Because there is no `/* ... */` form, commenting out a block means prefixing every line, which nudges toward small, deletable comments rather than large ones that quietly rot.',
       learnMore: 'https://ziglang.org/documentation/master/#Comments',
       color: 'slate',
       side: 'left',
@@ -67,7 +67,7 @@ export const zig: LanguageDef = {
       title: 'Global constant',
       body: 'A const declared at the top level of the file.',
       details:
-        "A top-level `const` sits outside any function and is visible to every declaration in the file, evaluated once at compile time rather than on each access. Prefixing it with `pub` (`pub const stdout = ...`) exports it so other files can reach it through `@import`.\n\nBecause top-level order does not matter in Zig, a global constant can reference a function or type defined later in the same file -- the compiler resolves the whole file's declarations as a single graph before checking any of them.",
+        "A top-level `const` sits outside any function and is visible to every declaration in the file, evaluated once at compile time rather than on each access. Prefixing it with `pub` (`pub const max_count = ...`) exports it so other files can reach it through `@import`.\n\nBecause top-level order does not matter in Zig, a global constant can reference a function or type defined later in the same file -- the compiler resolves the whole file's declarations as a single graph before checking any of them.",
       learnMore: 'https://ziglang.org/documentation/master/#Container-Level-Variables',
       color: 'sky',
       side: 'left',
@@ -97,7 +97,7 @@ export const zig: LanguageDef = {
       title: 'Control flow (loop)',
       body: 'Executes code repeatedly with for or while.',
       details:
-        '`for (0..5) |i| { ... }` iterates a range where the upper bound is exclusive, binding each value to `i`; `for` can also walk one or more slices or arrays directly, in lockstep when given several. `while (condition) { ... }` repeats as long as `condition` holds, and both loop forms support an optional continue expression, as in `while (i < 10) : (i += 1) { ... }`.\n\nEvery numeric loop variable and slice element in Zig is explicitly typed, so a loop over `0..5` yields `usize` values by default -- reaching for `@intCast` is common when the loop body needs to combine that index with a differently-sized integer. `break` and `continue` work as in most C-family languages, and a loop can also carry a value out through `break :blockLabel value` in labeled-block form.',
+        '`for (0..5) |i| { ... }` iterates a range where the upper bound is exclusive, binding each value to `i`; `for` can also walk one or more slices or arrays directly, in lockstep when given several. `while (condition) { ... }` repeats as long as `condition` holds, and `while` also supports an optional continue expression, as in `while (i < 10) : (i += 1) { ... }`.\n\nEvery numeric loop variable and slice element in Zig is explicitly typed, so a loop over `0..5` yields `usize` values by default -- reaching for `@intCast` is common when the loop body needs to combine that index with a differently-sized integer. `break` and `continue` work as in most C-family languages, and a loop can also carry a value out through `break :blockLabel value` in labeled-block form.',
       learnMore: 'https://ziglang.org/documentation/master/#while',
       color: 'rose',
       side: 'left',
@@ -107,7 +107,7 @@ export const zig: LanguageDef = {
       title: 'Function call (standard library)',
       body: 'Invokes a function from the imported `std` library.',
       details:
-        '`std.io.getStdOut().writer()` walks the standard library namespace to obtain a writer attached to standard output, and `.print(fmt, args)` formats and writes to it, following printf-style placeholders such as `{}` for default formatting and `{s}` for strings. Because `print` can fail (the underlying write can fail), it returns an error union and is almost always called with `try`.\n\nThe standard library itself is just Zig source compiled along with your program -- there is no hidden runtime magic, so `std.debug.print`, `std.mem`, and friends can all be read, and even stepped through in a debugger, the same as your own code.',
+        '`std.debug.print(fmt, args)` walks the standard library namespace to a function that prints to stderr, following printf-style placeholders such as `{}` for default formatting and `{s}` for strings. It ignores write failures and returns nothing, so it needs no `try`. Writing to stdout goes through the std I/O writer, whose API changes between Zig releases.\n\nThe standard library itself is just Zig source compiled along with your program -- there is no hidden runtime magic, so `std.debug.print`, `std.mem`, and friends can all be read, and even stepped through in a debugger, the same as your own code.',
       learnMore: 'https://ziglang.org/documentation/master/std/#std.fmt',
       color: 'orange',
       side: 'right',
@@ -116,6 +116,7 @@ export const zig: LanguageDef = {
   examples: {
     minimal: [
       { code: 'const std = @import("std");', refs: ['import'] },
+      { code: 'const steps = 3;', refs: ['global-constant'] },
       { code: '' },
       {
         code: '// Zero-cost abstractions, but the coffee is not included\nconst Vec2 = struct {\n    x: f32,\n    y: f32,\n};',
@@ -123,17 +124,22 @@ export const zig: LanguageDef = {
       },
       { code: '' },
       {
+        code: 'fn check(total: f32) !void {\n    if (total < 0) return error.Negative;\n}',
+        refs: ['error-handling'],
+      },
+      { code: '' },
+      {
         code: 'pub fn main() !void {\n    const origin = Vec2{ .x = 0, .y = 0 };',
         refs: ['main-function', 'variable'],
       },
       {
-        code: '    var total: f32 = 0;\n    for (0..3) |i| {\n        total += @as(f32, @floatFromInt(i));\n    }',
+        code: '    var total: f32 = 0;\n    for (0..steps) |i| {\n        total += @as(f32, @floatFromInt(i));\n    }',
         refs: ['variable', 'control-flow'],
       },
       { code: '' },
       {
-        code: '    const stdout = std.io.getStdOut().writer();\n    try stdout.print("origin=({d}, {d}), total={d}\\n", .{ origin.x, origin.y, total });',
-        refs: ['global-constant', 'function-call', 'error-handling'],
+        code: '    try check(total);\n    std.debug.print("origin=({d}, {d}), total={d}\\n", .{ origin.x, origin.y, total });',
+        refs: ['function-call', 'error-handling'],
       },
       { code: '}', refs: ['main-function'] },
     ],
@@ -146,6 +152,12 @@ export const zig: LanguageDef = {
       {
         code: 'const Point = struct {\n    x: i32,\n    y: i32,\n};',
         refs: ['struct', 'field'],
+      },
+      { code: '' },
+      { code: '// Returns an error union: success or an error', refs: ['comment'] },
+      {
+        code: 'fn checkSum(value: i32) !void {\n    if (value < 0) return error.Negative;\n}',
+        refs: ['error-handling'],
       },
       { code: '' },
       { code: '// Main function, entry point', refs: ['comment'] },
@@ -161,19 +173,19 @@ export const zig: LanguageDef = {
       },
       { code: '', refs: ['main-function'] },
       {
-        code: '    // Control flow (loop with range)\n    for (0..5) |i| {\n        sum += @as(i32, @intCast(i)); // undefined behavior stays outside, where it belongs\n    }',
+        code: '    // Control flow (loop with range)\n    for (0..limit) |i| {\n        sum += @as(i32, @intCast(i)); // undefined behavior stays outside, where it belongs\n    }',
         refs: ['main-function', 'comment', 'control-flow'],
       },
       { code: '', refs: ['main-function'] },
       {
-        code: '    // Error handling with try\n    try stdout.print("Point: ({}, {})\\n", .{ p.x, p.y });\n    try stdout.print("Sum: {}\\n", .{sum});',
+        code: '    // Error handling with try\n    try checkSum(sum);\n    std.debug.print("Point: ({}, {})\\n", .{ p.x, p.y });\n    std.debug.print("Sum: {}\\n", .{sum});',
         refs: ['main-function', 'comment', 'error-handling', 'function-call'],
       },
       { code: '}', refs: ['main-function'] },
       { code: '' },
       {
-        code: '// "It compiles" is not a personality, but it is a start\nconst stdout = std.io.getStdOut().writer(); // Global variable',
-        refs: ['comment', 'global-constant', 'function-call'],
+        code: '// "It compiles" is not a personality, but it is a start\nconst limit = 5; // Global constant',
+        refs: ['comment', 'global-constant'],
       },
     ],
   },

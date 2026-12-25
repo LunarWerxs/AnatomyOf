@@ -25,7 +25,7 @@ const on = (ref: string) => props.activeId === ref
 </script>
 
 <template>
-  <svg :viewBox="`0 0 ${layout.width} ${layout.height}`" class="w-full" role="img">
+  <svg :viewBox="`0 0 ${layout.width} ${layout.height}`" class="w-full">
     <!-- Axis -->
     <line
       :x1="layout.ticks[0]?.x"
@@ -41,7 +41,7 @@ const on = (ref: string) => props.activeId === ref
       :x="tick.x"
       :y="layout.axisY + 18"
       text-anchor="middle"
-      class="fill-zinc-400 font-mono text-[9.5px] dark:fill-zinc-500"
+      class="fill-zinc-500 font-mono text-[9.5px] dark:fill-zinc-400"
     >
       {{ tick.label }}
     </text>

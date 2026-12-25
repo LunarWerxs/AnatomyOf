@@ -10,6 +10,7 @@ export const mobileapp: LanguageDef = {
   titleNoun: '',
   article: 'a',
   extensions: [],
+  aliases: ['phone', 'ios', 'android'],
   accentHex: '#10b981',
   officialUrl: 'https://m3.material.io/components',
   shikiLang: 'html',
@@ -70,7 +71,7 @@ export const mobileapp: LanguageDef = {
     {
       id: 'fab',
       title: 'Floating action button (FAB)',
-      body: 'The prominent circular button for the screen’s main action.',
+      body: 'The prominent rounded-square button for the screen’s main action.',
       details:
         'The FAB is a floating, high-emphasis button that promotes the single most common action on a screen: compose, add, create. It hovers above the content in a fixed spot (usually bottom-right) so it stays reachable while scrolling.\n\nUse at most one FAB per screen and reserve it for a constructive, positive action, never for destructive ones like delete. It is a signature Material Design element.',
       learnMore: 'https://m3.material.io/components/floating-action-button/overview',

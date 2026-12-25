@@ -53,7 +53,7 @@ describe('layoutTopology', () => {
     }
     const [node] = layoutTopology(panel).nodes
     expect(node.h).toBe(82) // NODE_PAD*2 + TITLE_H + 6 + 2*ROW_H = 24+18+6+34
-    expect(node.rowYs).toEqual([98, 115])
+    expect(node.rowYs).toEqual([109, 126])
   })
 
   it('routes a cross-zone edge as a curve, offset by bow, between the two nodes', () => {

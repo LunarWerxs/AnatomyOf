@@ -67,7 +67,7 @@ export const kotlin: LanguageDef = {
       title: 'String template',
       body: 'Embeds variables or expressions directly inside a string.',
       details:
-        'Kotlin string templates start with `$` inside a double-quoted string. The short form, `$name`, substitutes a simple variable directly. For anything more than a bare identifier (a property access, a function call, an expression) the braces form `${expression}` is required, evaluating the enclosed code and inserting its string representation.\n\nTemplates avoid the clutter of manual string concatenation (`"Hello, " + user.name + "!"`) and are evaluated at compile time into efficient `StringBuilder` calls under the hood, so there is no runtime parsing cost beyond ordinary string building.',
+        'Kotlin string templates start with `$` inside a double-quoted string. The short form, `$name`, substitutes a simple variable directly. For anything more than a bare identifier (a property access, a function call, an expression) the braces form `${expression}` is required, evaluating the enclosed code and inserting its string representation.\n\nTemplates avoid the clutter of manual string concatenation (`"Hello, " + user.name + "!"`) and are compiled into efficient concatenation code (`invokedynamic` on modern JVM targets, `StringBuilder` on older ones), so there is no runtime parsing cost beyond ordinary string building.',
       learnMore: 'https://kotlinlang.org/docs/strings.html#string-templates',
       color: 'pink',
       side: 'right',
@@ -178,7 +178,7 @@ export const kotlin: LanguageDef = {
       { code: 'interface Greeter {', refs: ['interface'] },
       {
         code: '    fun greet(user: User) {\n        println("Hello, ${user.name}!") // String interpolation, no + concatenation required',
-        refs: ['interface', 'function', 'string-template'],
+        refs: ['interface', 'string-template'],
       },
       { code: '    }', refs: ['interface'] },
       { code: '}', refs: ['interface'] },

@@ -7,6 +7,7 @@ export const javascript: LanguageDef = {
   titleWord: 'JavaScript',
   article: 'a',
   extensions: ['.js', '.mjs'],
+  aliases: ['ecmascript', 'node'],
   accentHex: '#ca8a04',
   officialUrl: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript',
   shikiLang: 'javascript',
@@ -28,7 +29,7 @@ export const javascript: LanguageDef = {
       title: 'Import statement',
       body: 'Brings in functionality from other modules.',
       details:
-        "`import { calculateTax } from './utils.js'` pulls a named export into the current module's scope. ES module imports are static and hoisted: they are resolved and linked before any code in the file runs, which is what lets bundlers perform tree-shaking.\n\nA default export is imported without braces (`import utils from './utils.js'`), and `import * as ns from './utils.js'` gathers every export onto a namespace object. Node and modern browsers require either a `.mjs` extension, `\"type\": \"module\"` in `package.json`, or a `<script type=\"module\">` tag to treat a file as an ES module rather than CommonJS.",
+        "`import { calculateTax } from './utils.js'` pulls a named export into the current module's scope. ES module imports are static and hoisted: they are resolved and linked before any code in the file runs, which is what lets bundlers perform tree-shaking.\n\nA default export is imported without braces (`import utils from './utils.js'`), and `import * as ns from './utils.js'` gathers every export onto a namespace object. Browsers load a file as an ES module via `<script type=\"module\">` or an `import`. Node goes by a `.mjs` extension or `\"type\": \"module\"` in `package.json`, and recent versions can also detect ES syntax in a plain `.js` file.",
       learnMore:
         'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import',
       color: 'blue',
@@ -72,7 +73,7 @@ export const javascript: LanguageDef = {
       title: 'Control flow (conditional)',
       body: 'Executes code based on a condition, e.g. `if`, `else`.',
       details:
-        '`if`/`else if`/`else` branch on the truthiness of an expression. `0`, `""`, `null`, `undefined`, `NaN`, and `false` are all falsy, everything else (including `"0"` and empty objects/arrays) is truthy. The ternary operator (`cond ? a : b`) offers a compact expression form for simple branches.\n\n`switch` compares a value against several `case`s using strict equality (`===`) and falls through to subsequent cases unless each ends in `break`. Optional chaining (`?.`) and nullish coalescing (`??`) let common conditional-access patterns be written without an explicit `if`.',
+        '`if`/`else if`/`else` branch on the truthiness of an expression. `0`, `0n`, `""`, `null`, `undefined`, `NaN`, and `false` are all falsy, everything else (including `"0"` and empty objects/arrays) is truthy. The ternary operator (`cond ? a : b`) offers a compact expression form for simple branches.\n\n`switch` compares a value against several `case`s using strict equality (`===`) and falls through to subsequent cases unless each ends in `break`. Optional chaining (`?.`) and nullish coalescing (`??`) let common conditional-access patterns be written without an explicit `if`.',
       learnMore:
         'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else',
       color: 'red',

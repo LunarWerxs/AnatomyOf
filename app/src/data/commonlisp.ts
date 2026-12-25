@@ -7,6 +7,7 @@ export const commonLisp: LanguageDef = {
   titleWord: 'Common Lisp',
   article: 'a',
   extensions: ['.lisp', '.lsp', '.cl'],
+  aliases: ['lisp'],
   accentHex: '#7c3aed',
   officialUrl: 'https://lisp-lang.org/',
   shikiLang: 'common-lisp',
@@ -17,7 +18,7 @@ export const commonLisp: LanguageDef = {
       title: 'Comment',
       body: 'A semicolon starts a line comment; more semicolons conventionally mark broader scope.',
       details:
-        'One or more semicolons comment out the remainder of a line. By convention, `;` annotates a nearby expression, `;;` explains a local section, and `;;;` introduces a top-level definition or file section.\n\nCommon Lisp also has reader comments: `#| ... |#` nests for blocks, and `#;` tells the reader to skip the next complete form: useful when temporarily disabling a balanced expression.',
+        'One or more semicolons comment out the remainder of a line. By convention, `;` annotates a nearby expression, `;;` explains a local section, and `;;;` introduces a top-level definition or file section.\n\nCommon Lisp also has reader comments: `#| ... |#` nests for blocks, and `#+nil` tells the reader to skip the next complete form: useful when temporarily disabling a balanced expression.',
       learnMore: 'https://www.lispworks.com/documentation/HyperSpec/Front/index.htm',
       color: 'slate',
       side: 'left',

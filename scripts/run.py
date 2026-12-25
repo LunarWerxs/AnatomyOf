@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start the Anatomy-of-a-File dev server and open it in a browser.
+"""Start the AnatomyOf dev server and open it in a browser.
 
 Usage:
     python scripts/run.py          # start dev server, open http://localhost:5173
@@ -58,14 +58,19 @@ def ensure_deps(bun: str) -> None:
 
 
 def port_is_open(port: int) -> bool:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        sock.settimeout(0.5)
-        return sock.connect_ex(("127.0.0.1", port)) == 0
+    # By name, so both 127.0.0.1 and ::1 are tried: Vite listens on whichever "localhost"
+    # resolves to first, and on Windows that is usually only the IPv6 one.
+    try:
+        with socket.create_connection(("localhost", port), timeout=0.5):
+            return True
+    except OSError:
+        return False
 
 
-def wait_for_server(timeout: float = 60.0) -> bool:
+def wait_for_server(server: subprocess.Popen, timeout: float = 60.0) -> bool:
+    """True once the server answers; False if it exits or stays silent for `timeout` seconds."""
     deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
+    while time.monotonic() < deadline and server.poll() is None:
         if port_is_open(PORT):
             try:
                 urllib.request.urlopen(URL, timeout=1).read(1)
@@ -85,13 +90,23 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    # Checked first: the server would fail on a taken port, and the browser would open on
+    # whatever is already there as if it were this site.
+    if port_is_open(PORT):
+        print(
+            f"Error: port {PORT} is already in use, perhaps by another copy of this server.\n"
+            f"Stop it, or open {URL} if it is the one you want.",
+            file=sys.stderr,
+        )
+        return 1
+
     bun = find_bun()
     ensure_deps(bun)
 
     if args.build:
         print("Building for production...")
         subprocess.run([bun, "run", "build"], cwd=APP_DIR, check=True)
-        cmd = [bun, "run", "preview", "--", "--port", str(PORT)]
+        cmd = [bun, "run", "preview", "--", "--port", str(PORT), "--strictPort"]
     else:
         cmd = [bun, "run", "dev"]
 
@@ -100,22 +115,27 @@ def main() -> int:
     server = subprocess.Popen(cmd, cwd=APP_DIR)
 
     try:
-        if wait_for_server():
+        if wait_for_server(server):
             print(f"Opening {URL}")
             webbrowser.open(URL)
-        else:
+        elif server.poll() is None:
             print(f"Server did not respond in time; open {URL} manually.")
-        print("Server is running. Press Ctrl+C to stop.")
-        server.wait()
+        if server.poll() is None:
+            print("Server is running. Press Ctrl+C to stop.")
+        code = server.wait()
+        if code:
+            print(f"Error: the server stopped with exit code {code}.", file=sys.stderr)
+        return code
     except KeyboardInterrupt:
         print("\nStopping server...")
+        return 0
     finally:
-        server.terminate()
-        try:
-            server.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            server.kill()
-    return 0
+        if server.poll() is None:
+            server.terminate()
+            try:
+                server.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                server.kill()
 
 
 if __name__ == "__main__":

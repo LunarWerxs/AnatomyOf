@@ -25,8 +25,6 @@ interface ConnectorPath {
 const paths = ref<ConnectorPath[]>([])
 const ready = ref(false)
 
-const XL_QUERY = '(min-width: 1280px)'
-
 // The same handful of cards/lines are measured on every tracked frame, and
 // re-running querySelector for each of them was the bulk of this component's
 // scroll cost. Elements are looked up once and reused until they leave the DOM
@@ -116,28 +114,28 @@ function buildPaths(
   return built
 }
 
+function clear() {
+  if (paths.value.length) paths.value = []
+}
+
 function compute() {
   const container = props.container
-  if (!container || !window.matchMedia(XL_QUERY).matches) {
-    paths.value = []
-    return
-  }
-  const codePanel = find('[data-code-panel]')
-  if (!codePanel) {
-    paths.value = []
-    return
-  }
+  const codePanel = container && find('[data-code-panel]')
+  if (!container || !codePanel) return clear()
   const cRect = container.getBoundingClientRect()
   const codeRect = codePanel.getBoundingClientRect()
   const next: ConnectorPath[] = []
 
   const region = props.anchorMode === 'region'
 
-  props.annotations.forEach((annotation, index) => {
+  for (const [index, annotation] of props.annotations.entries()) {
     const card = find(`[data-annotation-card="${annotation.id}"]`)
-    if (!card) return
+    if (!card) continue
     const cardRect = card.getBoundingClientRect()
     const fromLeft = annotation.column === 'left'
+    // Lines join a card to the panel beside it. When the page stacks them there is no "beside",
+    // which is asked of the layout itself so no breakpoint has to be repeated here.
+    if (fromLeft ? cardRect.right > codeRect.left : cardRect.left < codeRect.right) return clear()
     const startX = (fromLeft ? cardRect.right : cardRect.left) - cRect.left
     const startY = cardRect.top + cardRect.height / 2 - cRect.top
 
@@ -147,7 +145,7 @@ function compute() {
     const bend = 0.42 + (index % 4) * 0.12
 
     next.push(...buildPaths(annotation, targets, startX, startY, bend))
-  })
+  }
 
   paths.value = next
   if (next.length > 0) ready.value = true
@@ -264,7 +262,7 @@ const activePaths = computed(() => paths.value.filter((p) => isActive(p.id)))
 
 <template>
   <svg
-    class="pointer-events-none absolute inset-0 z-0 hidden size-full transition-opacity duration-300 xl:block"
+    class="pointer-events-none absolute inset-0 z-0 size-full transition-opacity duration-300"
     :class="ready ? 'opacity-100' : 'opacity-0'"
     aria-hidden="true"
   >

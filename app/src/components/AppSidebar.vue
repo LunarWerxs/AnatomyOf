@@ -10,41 +10,44 @@ import {
   Sun,
   X,
 } from 'lucide-vue-next'
-import { computed, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { comingSoon } from '../data/comingSoon'
+import { matchesQuery } from '../lib/search'
 import type { LanguageMeta } from '../lib/types'
 import BrandMark from './BrandMark.vue'
 import SuggestDialog from './SuggestDialog.vue'
 
-const props = defineProps<{ languages: LanguageMeta[] }>()
+const props = defineProps<{
+  languages: LanguageMeta[]
+  /** Id of the tour on screen. */
+  current: string
+}>()
 
 const emit = defineEmits<{
   close: []
+  /** A tour was chosen, the current one included. */
+  pick: []
 }>()
 
-const model = defineModel<string>({ required: true })
-
 const route = useRoute()
+const router = useRouter()
 const variant = computed(() => (route.params.variant === 'verbose' ? 'verbose' : 'minimal'))
 
 const closeButtonEl = ref<HTMLButtonElement | null>(null)
 defineExpose({
   focusDrawer: () => {
     closeButtonEl.value?.focus()
+    revealCurrent()
   },
 })
 
 const suggestOpen = ref(false)
 
 const query = ref('')
-const q = computed(() => query.value.trim().toLowerCase())
+const searching = computed(() => query.value.trim() !== '')
 
-function matches(name: string, ext: string | string[]): boolean {
-  if (!q.value) return true
-  const hay = `${name} ${Array.isArray(ext) ? ext.join(' ') : ext}`.toLowerCase()
-  return hay.includes(q.value)
-}
+const searchable = (lang: LanguageMeta) => [lang.name, ...lang.extensions, ...(lang.aliases ?? [])]
 
 /**
  * Sidebar order for the Languages group. 'popularity' is the default and simply
@@ -65,23 +68,60 @@ function toggleSort() {
 const languageItems = computed(() => {
   const items = props.languages
     .filter((lang) => (lang.category ?? 'language') === 'language')
-    .filter((lang) => matches(lang.name, lang.extensions))
+    .filter((lang) => matchesQuery(query.value, searchable(lang)))
   return sortMode.value === 'name' ? [...items].sort((a, b) => a.name.localeCompare(b.name)) : items
 })
 const conceptItems = computed(() =>
   props.languages
     .filter((lang) => lang.category === 'concept')
-    .filter((lang) => matches(lang.name, lang.extensions)),
+    .filter((lang) => matchesQuery(query.value, searchable(lang))),
 )
-const comingItems = computed(() => comingSoon.filter((item) => matches(item.name, item.ext)))
+const comingItems = computed(() =>
+  comingSoon.filter((item) => matchesQuery(query.value, [item.name, item.ext])),
+)
 
 const noMatches = computed(
   () =>
-    q.value &&
+    searching.value &&
     !languageItems.value.length &&
     !conceptItems.value.length &&
     !comingItems.value.length,
 )
+
+/** Enter opens the entry called exactly what was typed, else the first one listed. */
+function openFirstMatch() {
+  if (!searching.value) return
+  const wanted = query.value.trim().toLowerCase()
+  const found = [...languageItems.value, ...conceptItems.value]
+  const best =
+    found.find((lang) => searchable(lang).some((name) => name.toLowerCase() === wanted)) ?? found[0]
+  if (!best) return
+  router.push(`/${best.id}/${variant.value}`)
+  emit('pick')
+}
+
+/** Escape clears a search first; with nothing to clear it is left for the drawer. */
+function clearSearch(event: KeyboardEvent) {
+  if (!query.value) return
+  event.preventDefault()
+  query.value = ''
+}
+
+// The list is longer than the window, so an entry further down (a shared link, the back button)
+// would be selected out of sight. Moves the list only, and only when it has to.
+const listEl = ref<HTMLElement | null>(null)
+function revealCurrent() {
+  const list = listEl.value
+  const item = list?.querySelector('[aria-current="page"]')
+  if (!list || !item) return
+  const view = list.getBoundingClientRect()
+  const row = item.getBoundingClientRect()
+  if (row.top >= view.top && row.bottom <= view.bottom) return
+  list.scrollTop += row.top - view.top - (view.height - row.height) / 2
+}
+// After a tick on mount, because a saved A-Z order is applied then.
+onMounted(() => nextTick(revealCurrent))
+watch(() => props.current, revealCurrent, { flush: 'post' })
 
 // Fade the footer's top border once the list is scrolled to the bottom.
 const scrollAtBottom = ref(true)
@@ -155,7 +195,7 @@ function toggleTheme() {
       </div>
     </div>
 
-    <div class="slim-scrollbar flex-1 overflow-y-auto px-2 pb-3" @scroll="onScroll">
+    <div ref="listEl" class="slim-scrollbar flex-1 overflow-y-auto px-2 pb-3" @scroll="onScroll">
       <!-- Search + sort scroll away with the list -->
       <div class="flex items-stretch gap-1.5 px-1 pb-2 pt-1">
         <div class="relative min-w-0 flex-1">
@@ -167,6 +207,8 @@ function toggleTheme() {
             type="text"
             placeholder="Search…"
             aria-label="Search file types"
+            @keydown.enter="openFirstMatch"
+            @keydown.escape="clearSearch"
             class="w-full rounded-md border border-zinc-200 bg-zinc-50 py-1.5 ps-8 pe-7 text-[13px] text-zinc-800 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-zinc-500"
           />
           <button
@@ -212,10 +254,11 @@ function toggleTheme() {
             <li v-for="lang in languageItems" :key="lang.id">
               <RouterLink
                 :to="`/${lang.id}/${variant}`"
-                :aria-current="lang.id === model ? 'page' : undefined"
+                @click="emit('pick')"
+                :aria-current="lang.id === current ? 'page' : undefined"
                 class="group flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-1 text-start text-[13px] font-medium transition-colors"
                 :class="
-                  lang.id === model
+                  lang.id === current
                     ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
                     : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800'
                 "
@@ -228,7 +271,7 @@ function toggleTheme() {
                 <span
                   class="ms-auto text-[10px]"
                   :class="
-                    lang.id === model
+                    lang.id === current
                       ? 'text-zinc-300 dark:text-zinc-600'
                       : 'text-zinc-600 dark:text-zinc-400'
                   "
@@ -251,10 +294,11 @@ function toggleTheme() {
             <li v-for="lang in conceptItems" :key="lang.id">
               <RouterLink
                 :to="`/${lang.id}/${variant}`"
-                :aria-current="lang.id === model ? 'page' : undefined"
+                @click="emit('pick')"
+                :aria-current="lang.id === current ? 'page' : undefined"
                 class="group flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-1 text-start text-[13px] font-medium transition-colors"
                 :class="
-                  lang.id === model
+                  lang.id === current
                     ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
                     : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800'
                 "
@@ -321,7 +365,7 @@ function toggleTheme() {
       class="group flex items-center gap-2 border-t px-4 py-2.5 transition-colors duration-300 hover:bg-zinc-50 dark:hover:bg-zinc-900"
       :class="scrollAtBottom ? 'border-transparent' : 'border-zinc-200 dark:border-zinc-800'"
     >
-      <img src="/lunarwerx.webp" alt="LunarWerx" class="size-4 shrink-0 rounded" />
+      <img src="/lunarwerx.webp" alt="" width="16" height="16" class="size-4 shrink-0 rounded" />
       <span class="text-[11px] leading-tight">
         <span class="text-zinc-600 dark:text-zinc-400">Built by </span>
         <span class="font-bold text-zinc-700 dark:text-zinc-300">LunarWerx</span>

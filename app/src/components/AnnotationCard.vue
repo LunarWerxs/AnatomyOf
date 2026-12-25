@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { accentStyles } from '../lib/accents'
-import { splitInline } from '../lib/inline'
 import type { ResolvedAnnotation } from '../lib/types'
+import InlineText from './InlineText.vue'
 
 const props = defineProps<{
   annotation: ResolvedAnnotation
@@ -16,8 +16,13 @@ const emit = defineEmits<{
 }>()
 
 const style = computed(() => accentStyles[props.annotation.color])
-const titleSegments = computed(() => splitInline(props.annotation.title))
-const bodySegments = computed(() => splitInline(props.annotation.body))
+
+// Tabbing to a card traces it into the code just as pointing at it does. Only for focus the reader
+// can see: closing the dialog with the mouse hands focus back here, and lighting the card up then
+// would leave a highlight nobody asked for.
+function onFocus(event: FocusEvent) {
+  if ((event.target as HTMLElement).matches(':focus-visible')) emit('enter')
+}
 </script>
 
 <template>
@@ -33,34 +38,18 @@ const bodySegments = computed(() => splitInline(props.annotation.body))
     ]"
     @mouseenter="emit('enter')"
     @mouseleave="emit('leave')"
+    @focus="onFocus"
+    @blur="emit('leave')"
     @click="emit('open')"
   >
     <!-- On mobile the card shows just the title; the body (and its colon) are
          hidden to keep the stacked list compact. The full body is in the modal. -->
     <span class="font-bold uppercase tracking-wide">
-      <template v-for="(seg, i) in titleSegments" :key="i">
-        <code
-          v-if="seg.kind === 'code'"
-          class="rounded bg-black/10 px-1 py-0.5 font-mono text-[0.9em] font-semibold normal-case dark:bg-white/10"
-          >{{ seg.text }}</code
-        >
-        <strong v-else-if="seg.kind === 'bold'">{{ seg.text }}</strong>
-        <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
-        <template v-else>{{ seg.text }}</template>
-      </template>
+      <InlineText :text="annotation.title" />
       <span class="hidden md:inline">:</span>
     </span>
     <span class="ms-1 hidden opacity-85 md:inline">
-      <template v-for="(seg, i) in bodySegments" :key="i">
-        <code
-          v-if="seg.kind === 'code'"
-          class="rounded bg-black/10 px-1 py-0.5 font-mono text-[0.9em] dark:bg-white/10"
-          >{{ seg.text }}</code
-        >
-        <strong v-else-if="seg.kind === 'bold'" class="font-semibold">{{ seg.text }}</strong>
-        <em v-else-if="seg.kind === 'italic'">{{ seg.text }}</em>
-        <template v-else>{{ seg.text }}</template>
-      </template>
+      <InlineText :text="annotation.body" />
     </span>
   </button>
 </template>

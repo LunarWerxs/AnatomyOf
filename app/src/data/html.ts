@@ -25,10 +25,10 @@ export const html: LanguageDef = {
     {
       id: 'doctype',
       title: 'Document type declaration',
-      body: 'Instructs the browser about the HTML version (<!DOCTYPE html>).',
+      body: 'Tells the browser to use standards mode (<!DOCTYPE html>).',
       details:
         // arkitect-allow: no-bandaids - HTML's own history is this entry's subject: quirks mode exists so doctype-less pre-CSS documents still render, and no shim in this repo keeps it alive
-        '`<!DOCTYPE html>` must be the very first line of an HTML5 document. It is not an HTML tag but an instruction to the browser to render the page in standards mode rather than quirks mode, which older, doctype-less documents triggered for backward compatibility with pre-CSS layouts.\n\nQuirks mode changes box-model math, table sizing, and other layout behaviors in ways that are hard to predict, so omitting or misplacing the doctype can silently break a modern layout. The HTML5 doctype is deliberately short compared to the versioned, DTD-referencing doctypes required by HTML 4.01 and XHTML.',
+        '`<!DOCTYPE html>` must come first in an HTML5 document (only comments and whitespace may precede it). It is not an HTML tag but an instruction to the browser to render the page in standards mode rather than quirks mode, which older, doctype-less documents triggered for backward compatibility with pre-CSS layouts.\n\nQuirks mode changes box-model math, table sizing, and other layout behaviors in ways that are hard to predict, so omitting or misplacing the doctype can silently break a modern layout. The HTML5 doctype is deliberately short compared to the versioned, DTD-referencing doctypes required by HTML 4.01 and XHTML.',
       learnMore: 'https://developer.mozilla.org/en-US/docs/Glossary/Doctype',
       color: 'blue',
       side: 'left',
@@ -98,7 +98,7 @@ export const html: LanguageDef = {
       title: 'Nested elements',
       body: 'Elements placed inside a parent element, forming a tree structure.',
       details:
-        'HTML documents form a tree: `<ul>` contains one or more `<li>` children, `<main>` contains `<header>`-adjacent sections, and so on, with each element fully opening and closing before or after its siblings. Proper nesting means closing tags in the reverse order they were opened: overlapping tags like `<b><i>text</b></i>` are invalid, even though browsers often recover from the mistake silently.\n\nSome parent/child relationships are enforced by the HTML spec rather than left to convention: a `<ul>` or `<ol>` may only directly contain `<li>` elements (plus scripting elements), so browsers will silently relocate or drop stray text and other tags placed directly inside a list.',
+        'HTML documents form a tree: `<ul>` contains one or more `<li>` children, `<main>` contains `<header>`-adjacent sections, and so on, with each element fully opening and closing before or after its siblings. Proper nesting means closing tags in the reverse order they were opened: overlapping tags like `<b><i>text</b></i>` are invalid, even though browsers often recover from the mistake silently.\n\nSome parent/child relationships are enforced by the HTML spec rather than left to convention: a `<ul>` or `<ol>` may only directly contain `<li>` elements (plus scripting elements), so stray text or other tags placed directly inside a list are invalid, even though browsers will usually render them anyway.',
       learnMore: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Content_categories',
       color: 'orange',
       side: 'left',

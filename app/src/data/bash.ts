@@ -7,6 +7,7 @@ export const bash: LanguageDef = {
   titleWord: 'Bash',
   article: 'a',
   extensions: ['.sh'],
+  aliases: ['shell script', 'sh', 'zsh'],
   accentHex: '#4eaa25',
   officialUrl: 'https://www.gnu.org/software/bash/',
   shikiLang: 'bash',
@@ -57,7 +58,7 @@ export const bash: LanguageDef = {
       title: 'Command execution & variable expansion',
       body: 'Runs commands (`echo`, `date`) and expands variables (`$NAME`, `${NAME}`).',
       details:
-        'Every non-blank line that is not a control-flow keyword is a command: a program name (or builtin like `echo`) followed by whitespace-separated arguments. Bash expands variables before running the command, substituting `$NAME`/`${NAME}` with their stored value as plain text.\n\nBecause expansion happens before word-splitting, an argument built from an unquoted variable can silently split into several arguments if its value contains spaces. Quoting the expansion (`echo "Hello, $name!"`) keeps it as a single argument regardless of what it contains.',
+        'Apart from comments, assignments, function definitions, and control-flow keywords, a line is normally a command: a program name (or builtin like `echo`) followed by whitespace-separated arguments. Bash expands variables before running the command, substituting `$NAME`/`${NAME}` with their stored value as plain text.\n\nBecause expansion happens before word-splitting, an argument built from an unquoted variable can silently split into several arguments if its value contains spaces. Quoting the expansion (`echo "Hello, $name!"`) keeps it as a single argument regardless of what it contains.',
       learnMore: 'https://www.gnu.org/software/bash/manual/bash.html#Shell-Expansions',
       color: 'red',
       side: 'right',
@@ -67,7 +68,7 @@ export const bash: LanguageDef = {
       title: 'Command substitution',
       body: "Replaces `$(command)` with that command's output.",
       details:
-        'The `$(command)` form runs `command` in a subshell and substitutes its standard output, with a trailing newline stripped, into the surrounding text, `current_date=$(date +"%Y-%m-%d")` captures the formatted date into a variable. The older backtick form, `` `command` ``, does the same thing but nests awkwardly, since embedding a substitution inside another requires escaping the inner backticks.\n\n`$(...)` is preferred in modern scripts because it nests cleanly (`$(cmd1 $(cmd2))`) and is easier to read. As with any expansion, wrap the result in double quotes when using it, e.g. `echo "Current date: $current_date"`, so embedded whitespace is not word-split.',
+        'The `$(command)` form runs `command` in a subshell and substitutes its standard output, with trailing newlines stripped, into the surrounding text, `current_date=$(date +"%Y-%m-%d")` captures the formatted date into a variable. The older backtick form, `` `command` ``, does the same thing but nests awkwardly, since embedding a substitution inside another requires escaping the inner backticks.\n\n`$(...)` is preferred in modern scripts because it nests cleanly (`$(cmd1 $(cmd2))`) and is easier to read. As with any expansion, wrap the result in double quotes when using it, e.g. `echo "Current date: $current_date"`, so embedded whitespace is not word-split.',
       learnMore: 'https://www.gnu.org/software/bash/manual/bash.html#Command-Substitution',
       color: 'orange',
       side: 'right',

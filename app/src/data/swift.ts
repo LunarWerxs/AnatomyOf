@@ -17,7 +17,7 @@ export const swift: LanguageDef = {
       title: 'Import statement',
       body: 'Brings in modules, frameworks, or libraries.',
       details:
-        "`import Foundation` makes an entire module's types and functions available in the current file. The standard library itself (`Swift`) is imported implicitly everywhere, so an explicit `import` is only needed for additional modules like `Foundation`, `UIKit`, or a third-party package pulled in through Swift Package Manager.\n\nImports are file-scoped: a module imported in one file is not automatically visible in another file of the same target. Xcode and `swiftc` resolve module names against build settings and package dependencies, and an unused import produces only a compiler warning, not an error.",
+        "`import Foundation` makes an entire module's types and functions available in the current file. The standard library itself (`Swift`) is imported implicitly everywhere, so an explicit `import` is only needed for additional modules like `Foundation`, `UIKit`, or a third-party package pulled in through Swift Package Manager.\n\nImports are file-scoped: a module imported in one file is not automatically visible in another file of the same target. Xcode and `swiftc` resolve module names against build settings and package dependencies, and an unused import is not an error: the compiler does not even warn about it by default.",
       learnMore: 'https://docs.swift.org/swift-book/',
       color: 'blue',
       side: 'left',
@@ -104,7 +104,7 @@ export const swift: LanguageDef = {
       title: 'Variable declaration (let/var)',
       body: '`let` for constants, `var` for variables.',
       details:
-        'Outside of a type, `let` and `var` declare local or global bindings the same way they declare stored properties: `let` fixes a name to a value permanently, while `var` allows reassignment. Swift infers the type from the assigned expression, so `var alice = Person(name: "Alice", age: 30)` needs no explicit type annotation.\n\nSwift strongly favors `let`. A variable should only be declared `var` when the code genuinely reassigns it later, and the compiler emits a warning when a `var` is never mutated, nudging it back to a constant. This default-to-immutable habit catches accidental reassignment at compile time rather than at runtime.',
+        'Outside of a type, `let` and `var` declare local or global bindings the same way they declare stored properties: `let` fixes a name to a value permanently, while `var` allows reassignment. Swift infers the type from the assigned expression, so `let alice = Person(name: "Alice", age: 30)` needs no explicit type annotation.\n\nSwift strongly favors `let`. A variable should only be declared `var` when the code genuinely reassigns it later, and the compiler emits a warning when a `var` is never mutated, nudging it back to a constant. This default-to-immutable habit catches accidental reassignment at compile time rather than at runtime.',
       learnMore:
         'https://docs.swift.org/swift-book/documentation/the-swift-programming-language/thebasics/#Constants-and-Variables',
       color: 'amber',
@@ -197,7 +197,7 @@ export const swift: LanguageDef = {
       { code: '// Extension to add functionality to an existing type', refs: ['extension'] },
       { code: 'extension Person {', refs: ['extension'] },
       {
-        code: '    func celebrateBirthday() {\n        // age is a var, so mutating it here is totally legal\n        print("Happy Birthday, \\(name)! Still a value type, still no memory leaks.")\n    }',
+        code: '    func celebrateBirthday() {\n        // age is a var, but changing it here would need a mutating func\n        print("Happy Birthday, \\(name)! Still a value type, still no memory leaks.")\n    }',
         refs: ['extension', 'function', 'string-interpolation'],
       },
       { code: '}', refs: ['extension'] },
@@ -210,7 +210,7 @@ export const swift: LanguageDef = {
         refs: ['variable', 'instantiation'],
       },
       {
-        code: 'var alice = Person(name: "Alice", age: 30)',
+        code: 'let alice = Person(name: "Alice", age: 30)',
         refs: ['variable', 'instantiation'],
       },
       { code: '' },

@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import type { BundledLanguage, ThemedToken } from 'shiki'
+import { Check, Copy } from 'lucide-vue-next'
+import type { ThemedToken } from 'shiki'
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { useCopy } from '../composables/useCopy'
 import { accentStyles } from '../lib/accents'
-import {
-  CODE_THEME_CHROME,
-  CODE_THEMES,
-  type CodeThemeKey,
-  getHighlighter,
-} from '../lib/highlighter'
+import { CODE_THEME_CHROME, type CodeThemeKey, highlight } from '../lib/highlighter'
 import { carryLineKeys } from '../lib/morph'
 import { waitForNextPaint } from '../lib/next-paint'
 import { peekPrebuiltTokens, prebuiltTokens } from '../lib/prebuilt-tokens'
@@ -39,6 +36,7 @@ const emit = defineEmits<{
 
 const codeTheme = ref<CodeThemeKey>('dark')
 const chrome = computed(() => CODE_THEME_CHROME[codeTheme.value])
+const { copied, copy } = useCopy()
 
 function toggleCodeTheme() {
   codeTheme.value = codeTheme.value === 'dark' ? 'light' : 'dark'
@@ -169,11 +167,7 @@ async function tokenize() {
     return
   }
   try {
-    const highlighter = await getHighlighter(shikiLang, CODE_THEMES[codeTheme.value])
-    lines = highlighter.codeToTokens(code, {
-      lang: shikiLang as BundledLanguage,
-      theme: CODE_THEMES[codeTheme.value],
-    }).tokens
+    lines = await highlight(code, shikiLang, codeTheme.value)
   } catch (error) {
     console.error('[anatomy] highlighting failed, showing plain code', error)
     lines = plainLines(code)
@@ -247,6 +241,8 @@ function lineClasses(line: number): string {
 }
 
 function onLineClick(line: number) {
+  // The end of a drag that selected code is a click too, and the reader wants the text.
+  if (window.getSelection()?.toString()) return
   const annotation = lineAnnotation.value.get(line)
   if (annotation) emit('openLine', annotation.id)
 }
@@ -258,15 +254,29 @@ function onLineClick(line: number) {
     green-title="Lights?"
     green-label="Toggle code theme"
     window-class="ring-1 ring-black/40 transition-colors duration-300 dark:shadow-black/60 dark:ring-white/10"
-    :window-style="{ backgroundColor: chrome.bg }"
+    :window-style="{ backgroundColor: chrome.bg, '--sb-thumb': chrome.scrollbar }"
     :header-class="codeTheme === 'dark' ? 'border-white/5' : 'border-black/10'"
     :body-height="bodyHeight"
+    :body-label="`Code: ${fileName}`"
     @green="toggleCodeTheme"
   >
     <template #header>
       <Transition name="fade-swap" mode="out-in" :duration="250">
-        <span :key="fileName" class="ms-3 font-mono text-xs text-zinc-400">{{ fileName }}</span>
+        <span :key="fileName" class="ms-3 font-mono text-xs" :class="chrome.gutter">{{
+          fileName
+        }}</span>
       </Transition>
+      <button
+        type="button"
+        class="ms-auto -my-1 cursor-pointer rounded p-1 transition-opacity hover:opacity-70"
+        :class="chrome.gutter"
+        :aria-label="copied ? 'Copied' : 'Copy code'"
+        :title="copied ? 'Copied' : 'Copy code'"
+        @click="copy(code)"
+      >
+        <Check v-if="copied" class="size-3.5" />
+        <Copy v-else class="size-3.5" />
+      </button>
     </template>
 
     <!-- `appear` goes in through v-bind, not as an attribute: for an attribute, Vue's SSR

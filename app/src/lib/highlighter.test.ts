@@ -1,17 +1,18 @@
 /// <reference types="bun" />
-// getHighlighter/warmHighlighter wrap real Shiki (already a project dependency,
+// getHighlighter/highlight wrap real Shiki (already a project dependency,
 // resolved from node_modules with no network call) with this module's own
 // contract: reject with a named error for a grammar/theme nobody registered,
-// and never let a rejection escape warmHighlighter. The static tables
+// and never return a color too faint for the panel. The static tables
 // (CODE_THEMES, CODE_THEME_CHROME) are checked directly since they are the
 // part every component actually imports.
 import { describe, expect, it } from 'bun:test'
+import { contrast } from './contrast'
 import {
   CODE_THEME,
   CODE_THEME_CHROME,
   CODE_THEMES,
   getHighlighter,
-  warmHighlighter,
+  highlight,
 } from './highlighter'
 
 describe('theme tables', () => {
@@ -54,11 +55,16 @@ describe('getHighlighter', () => {
   }, 20_000)
 })
 
-describe('warmHighlighter', () => {
-  it('never lets a rejection (unknown language) escape as an unhandled rejection', async () => {
-    expect(() => warmHighlighter('also-not-a-real-language')).not.toThrow()
-    // Give the fire-and-forget promise a tick to settle; if it were unhandled,
-    // vitest would surface it as a failure of this test (or the run).
-    await new Promise((resolve) => setTimeout(resolve, 50))
-  })
+describe('highlight', () => {
+  it('returns the exact code with every color readable on its panel, in both themes', async () => {
+    const code = '# a comment\ndef greet(self, name: str) -> None:\n    print(f"hi {name}")'
+    for (const key of Object.keys(CODE_THEMES) as Array<keyof typeof CODE_THEMES>) {
+      const lines = await highlight(code, 'python', key)
+      expect(lines.map((line) => line.map((t) => t.content).join('')).join('\n')).toBe(code)
+      for (const token of lines.flat()) {
+        if (!token.color) continue
+        expect(contrast(token.color, CODE_THEME_CHROME[key].bg)).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  }, 20_000)
 })

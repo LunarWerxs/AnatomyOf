@@ -7,6 +7,7 @@ export const sql: LanguageDef = {
   titleWord: 'SQL',
   article: 'a',
   extensions: ['.sql'],
+  aliases: ['postgres', 'mysql', 'database'],
   accentHex: '#e38c00',
   officialUrl: 'https://en.wikipedia.org/wiki/SQL',
   shikiLang: 'sql',
@@ -27,7 +28,7 @@ export const sql: LanguageDef = {
       title: 'CREATE TABLE',
       body: "Data Definition Language (DDL) statement that defines a table's shape.",
       details:
-        '`CREATE TABLE` is DDL (Data Definition Language): it describes structure rather than manipulating rows. Each column is given a name and a data type (`INTEGER`, `VARCHAR(n)`, `DECIMAL(p,s)`, `DATE`, `TIMESTAMP`, etc.), and the engine enforces that type on every value stored in it.\n\nDDL statements are typically auto-committed and, in most engines, cannot be rolled back as easily as ordinary data changes: which is part of why schema changes usually go through migration tooling rather than being run ad hoc.',
+        '`CREATE TABLE` is DDL (Data Definition Language): it describes structure rather than manipulating rows. Each column is given a name and a data type (`INTEGER`, `VARCHAR(n)`, `DECIMAL(p,s)`, `DATE`, `TIMESTAMP`, etc.), and the engine enforces that type on every value stored in it.\n\nSome engines (MySQL, Oracle) auto-commit DDL so it cannot be rolled back, while others (PostgreSQL, SQL Server) let you roll it back: which is part of why schema changes usually go through migration tooling rather than being run ad hoc.',
       learnMore: 'https://en.wikipedia.org/wiki/Data_definition_language',
       color: 'blue',
       side: 'right',
@@ -77,7 +78,7 @@ export const sql: LanguageDef = {
       title: 'JOIN',
       body: 'Combines rows from two tables based on a related column.',
       details:
-        '`INNER JOIN ... ON` matches rows from two tables where the join condition holds, discarding rows with no match on either side. `LEFT JOIN` keeps every row from the left table regardless of a match, filling unmatched columns with `NULL`: useful for "show me all customers, even ones with no orders" queries.\n\nTable aliases (`FROM customers AS c`) keep multi-table queries readable and are required once the same table is joined to itself. A missing or wrong `ON` condition silently produces a cross join\'s worth of extra rows, which is a common source of duplicated totals.',
+        '`INNER JOIN ... ON` matches rows from two tables where the join condition holds, discarding rows with no match on either side. `LEFT JOIN` keeps every row from the left table regardless of a match, filling unmatched columns with `NULL`: useful for "show me all customers, even ones with no orders" queries.\n\nTable aliases (`FROM customers AS c`) keep multi-table queries readable and are required once the same table is joined to itself. A wrong `ON` condition, or one forgotten in an old comma-style join, can silently produce a cross join\'s worth of extra rows, which is a common source of duplicated totals.',
       learnMore: 'https://en.wikipedia.org/wiki/Join_(SQL)',
       color: 'purple',
       side: 'left',

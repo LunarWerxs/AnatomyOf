@@ -50,8 +50,8 @@
          The key is a PUBLIC ingest key and is meant to ship in client JS.
          Honours DNT and Sec-GPC both here and at the pixel edge, and is
          grant-by-default outside the EU/EEA/UK/CH (the pixel is stamped
-         per-visitor at the edge). localhost is skipped so a local preview
-         cannot inflate the numbers. -->
+         per-visitor at the edge). Only the live site counts: a local
+         preview or somebody's own copy is not a visit. -->
     <script>
         (function (w, d, k) {
             function warn(msg, err) {
@@ -71,7 +71,7 @@
                 }
                 if (d.getElementById('argus-pixel')) { return; }
                 var host = w.location.hostname;
-                if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.local')) { return; }
+                if (host !== 'anatomyof.lunarwerx.com') { return; }
                 var P = w.ArgusPixel = w.ArgusPixel || {};
                 P.key = key;
                 var j = d.createElement('script');
@@ -107,7 +107,7 @@
             "@id": "https://anatomyof.lunarwerx.com/#app",
             "name": "AnatomyOf",
             "datePublished": "2026-08-23",
-            "dateModified": "2026-12-19",
+            "dateModified": "{{DATE}}",
             "description": "An interactive, annotated tour of what's inside a source file, one language at a time. Hover a callout to trace it into the code; click it for an in-depth writeup. Every language ships a minimal and a verbose example, with color-coded, clickable callouts that explain imports, classes, and control flow, plus Shiki syntax highlighting, light/dark themes, and shareable deep-linked URLs. Beyond real languages, concept pages dissect the structural anatomy of a website, a settings screen, a mobile app, a dashboard, an email, a CI pipeline, and a GitHub contribution.",
             "url": "https://anatomyof.lunarwerx.com/",
             "applicationCategory": "DeveloperApplication",
@@ -147,7 +147,7 @@
             "@id": "https://anatomyof.lunarwerx.com/#site",
             "name": "AnatomyOf",
             "url": "https://anatomyof.lunarwerx.com/",
-            "dateModified": "2026-12-19",
+            "dateModified": "{{DATE}}",
             "publisher": { "@id": "https://lunarwerx.com/#org" }
           },
           {
@@ -194,7 +194,7 @@
                 "name": "How many languages does AnatomyOf cover?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "AnatomyOf currently covers 48 programming languages, from mainstream picks like Python, Rust, and TypeScript to rarer ones such as Ada, Prolog, COBOL, GML, and WebAssembly, plus 7 concept pages that apply the same annotated-tour format to non-code artifacts like a website, a CI pipeline, and a GitHub contribution."
+                  "text": "AnatomyOf currently covers {{LANGUAGES}} programming languages, from mainstream picks like Python, Rust, and TypeScript to rarer ones such as Ada, Prolog, COBOL, GML, and WebAssembly, plus {{CONCEPTS}} concept pages that apply the same annotated-tour format to non-code artifacts like a website, a CI pipeline, and a GitHub contribution."
                 }
               },
               {
@@ -202,7 +202,7 @@
                 "name": "Does AnatomyOf track visitors or use cookies?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "AnatomyOf uses no cookies. Unless Do Not Track or Global Privacy Control is enabled, it sends one anonymous visit ping per session (using a random visitor id in localStorage) to studio.connectionsapi.com and loads the cookieless ARGUS analytics pixel from analytics.connectionsapi.com."
+                  "text": "AnatomyOf uses no cookies. Unless Do Not Track or Global Privacy Control is enabled, it sends one anonymous visit ping per session to studio.connectionsapi.com (a random visitor id kept in localStorage, the browser language, the time zone, the site you came from, and whether this is a first visit) and loads the cookieless ARGUS analytics pixel from analytics.connectionsapi.com."
                 }
               },
               {
@@ -264,7 +264,7 @@
             dashboard, an email, a CI pipeline, and a GitHub contribution.
           </p>
           <ul>
-            <li>48 languages, from Python and Rust to Ada, Prolog, COBOL, GML, and WebAssembly, plus 7 concept pages</li>
+            <li>{{LANGUAGES}} languages, from Python and Rust to Ada, Prolog, COBOL, GML, and WebAssembly, plus {{CONCEPTS}} concept pages</li>
             <li>Color-coded callouts wired to the exact lines they describe, with a full deep-dive writeup per callout</li>
             <li>Every language ships a minimal and a verbose example, each with a shareable, deep-linked URL</li>
             <li>Light and dark themes, and fully mobile-responsive</li>
@@ -303,9 +303,9 @@
 
           <h3>How many languages does AnatomyOf cover?</h3>
           <p>
-            AnatomyOf currently covers 48 programming languages, from mainstream picks
+            AnatomyOf currently covers {{LANGUAGES}} programming languages, from mainstream picks
             like Python, Rust, and TypeScript to rarer ones such as Ada, Prolog, COBOL,
-            GML, and WebAssembly, plus 7 concept pages that apply the same annotated-tour
+            GML, and WebAssembly, plus {{CONCEPTS}} concept pages that apply the same annotated-tour
             format to non-code artifacts like a website, a CI pipeline, and a GitHub
             contribution.
           </p>
@@ -313,9 +313,11 @@
           <h3>Does AnatomyOf track visitors or use cookies?</h3>
           <p>
             AnatomyOf uses no cookies. Unless Do Not Track or Global Privacy Control is enabled,
-            it sends one anonymous visit ping per session (using a random visitor id in
-            localStorage) to <code>studio.connectionsapi.com</code> and loads the cookieless
-            ARGUS analytics pixel from <code>analytics.connectionsapi.com</code>.
+            it sends one anonymous visit ping per session to
+            <code>studio.connectionsapi.com</code> (a random visitor id kept in localStorage,
+            the browser language, the time zone, the site you came from, and whether this is a
+            first visit) and loads the cookieless ARGUS analytics pixel from
+            <code>analytics.connectionsapi.com</code>.
           </p>
 
           <h3>Can I link someone directly to one language or example?</h3>
@@ -370,7 +372,7 @@
                 <td>AnatomyOf</td>
                 <td>Guided visual code tour</td>
                 <td>Yes, hover-to-trace and modal writeups</td>
-                <td>48 languages and 7 concept tours</td>
+                <td>{{LANGUAGES}} languages and {{CONCEPTS}} concept tours</td>
                 <td>No</td>
               </tr>
               <tr>
@@ -401,7 +403,7 @@
         <p>This page requires JavaScript to run the interactive tour. Enable JavaScript to use AnatomyOf.</p>
       </main>
       <footer>
-        <p>Last updated: <time datetime="2026-12-19">2026-12-19</time></p>
+        <p>Last updated: <time datetime="{{DATE}}">{{DATE}}</time></p>
         <p>
           Source code:
           <a href="https://github.com/LunarWerxs/AnatomyOf">github.com/LunarWerxs/AnatomyOf</a>

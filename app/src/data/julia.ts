@@ -27,7 +27,7 @@ export const julia: LanguageDef = {
       title: 'Import statement',
       body: 'Loads external modules (`using`, `import`).',
       details:
-        "`using Statistics` brings a module's exported names into scope directly, so `mean(x)` works unqualified. This is the common case for standard-library and package code. `import Statistics` instead requires qualification (`Statistics.mean`) unless you explicitly extend a function, which is the idiom for adding methods to someone else's generic function.\n\nBoth trigger Julia's package precompilation the first time a module is loaded in a session, caching compiled code so subsequent `using` statements in later sessions start faster. This is also why the first call to a freshly loaded function can feel slow: the JIT compiler is specializing it for the actual argument types.",
+        "`using Statistics` brings a module's exported names into scope directly, so `mean(x)` works unqualified. This is the common case for standard-library and package code. `import Statistics` instead requires qualification (`Statistics.mean`) unless you explicitly extend a function, which is the idiom for adding methods to someone else's generic function.\n\nBoth use Julia's package precompilation: when no valid cache exists (say after an install or update), the package is compiled and cached, so `using` in later sessions starts faster. This is also why the first call to a freshly loaded function can feel slow: the JIT compiler is specializing it for the actual argument types.",
       learnMore: 'https://docs.julialang.org/en/v1/manual/modules/#using-and-import',
       color: 'sky',
       side: 'right',
@@ -57,7 +57,7 @@ export const julia: LanguageDef = {
       title: 'Type annotation',
       body: 'Specifies the type of a field or argument (`::Type`).',
       details:
-        'The `::` operator asserts a type: `x::Float64` on a struct field constrains what can be stored there, while `p1::Point` on a function argument restricts which method applies. Annotations are optional almost everywhere (Julia infers types at compile time from whatever is actually passed) but they document intent and let multiple dispatch pick a more specific method.\n\nOmitting an annotation is not "untyped" the way a dynamically typed language usually means it; the field or argument is simply typed `Any`, and the compiler still specializes generated code per call site based on the concrete runtime types it sees.',
+        'The `::` operator asserts a type: `x::Float64` on a struct field constrains what can be stored there, while `p1::Point` on a function argument restricts which method applies. Annotations are optional almost everywhere (Julia infers types at compile time from whatever is actually passed) but they document intent and let multiple dispatch pick a more specific method.\n\nOmitting an annotation is not "untyped" the way a dynamically typed language usually means it; the field or argument is simply typed `Any`. The compiler still specializes a function on the concrete argument types it sees, but an `Any` field stays `Any`, a well-known performance trap.',
       learnMore: 'https://docs.julialang.org/en/v1/manual/types/#Type-Declarations',
       color: 'purple',
       side: 'right',

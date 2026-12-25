@@ -27,7 +27,7 @@ export const haskell: LanguageDef = {
       title: 'Import statement',
       body: 'Brings in functions and types from other modules.',
       details:
-        '`import Data.List (sort)` pulls specific names into scope, while a bare `import Data.List` brings in everything the module exports. `qualified` imports, as in `import qualified Data.Map as Map`, require every use to be prefixed (`Map.lookup`), which avoids name clashes between modules that export similarly-named functions.\n\nHaskell resolves imports at compile time, and the standard library (`base`) plus packages from Hackage are typically managed through Cabal or Stack rather than being bundled with the compiler.',
+        '`import Data.List (sort)` pulls specific names into scope, while a bare `import Data.List` brings in everything the module exports. `qualified` imports, as in `import qualified Data.Map as Map`, require every use to be prefixed (`Map.lookup`), which avoids name clashes between modules that export similarly-named functions.\n\nHaskell resolves imports at compile time. The standard library (`base`) ships with the GHC compiler, while packages from Hackage are typically managed through Cabal or Stack.',
       learnMore: 'https://www.haskell.org/onlinereport/haskell2010/haskellch5.html#x11-1000005.3',
       color: 'sky',
       side: 'left',

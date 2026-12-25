@@ -13,9 +13,11 @@
     "check:lint": "bun lint --no-script && bun fmt --no-script --check",
     "check:grammars": "bun run scripts/check-grammars.ts",
     "check:examples": "bun run scripts/check-examples.ts",
+    "check:compile": "bash scripts/compile-examples.sh",
     "check:links": "bun run scripts/check-links.ts",
     "format": "bun fmt --no-script",
-    "test": "bun test"
+    "test": "bun test",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@shikijs/langs": "^4.5.0",
@@ -29,6 +31,7 @@
     "vue-router": "^5.4.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/bun": "1.5.0",
     "@types/node": "^26.6.5",

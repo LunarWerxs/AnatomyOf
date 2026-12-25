@@ -117,7 +117,7 @@ export const ocaml: LanguageDef = {
       title: 'Main execution block',
       body: '`let () = ...` runs top-level side effects, matched against unit.',
       details:
-        "OCaml has no dedicated `main` function. A compiled program simply executes every top-level `let` binding in order as the module loads. Writing `let () = ...` is a convention: the pattern `()` (of type `unit`) forces the expression to also have type `unit`, so the compiler warns if a meaningful result is silently discarded.\n\nMultiple such blocks can appear throughout a file, each running as it is reached, which is why library modules can define values and functions freely while an executable's entry point is just the last expression of consequence.",
+        "OCaml has no dedicated `main` function. A compiled program simply executes every top-level `let` binding in order as the module loads. Writing `let () = ...` is a convention: the pattern `()` (of type `unit`) forces the expression to also have type `unit`, so a meaningful result left there by accident is a type error instead of being silently discarded.\n\nMultiple such blocks can appear throughout a file, each running as it is reached, which is why library modules can define values and functions freely while an executable's entry point is just the last expression of consequence.",
       learnMore: 'https://v2.ocaml.org/manual/modules.html#sec105',
       color: 'indigo',
       side: 'right',
