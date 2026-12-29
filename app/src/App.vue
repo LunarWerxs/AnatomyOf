@@ -152,6 +152,7 @@ watch(
             class="text-zinc-700 dark:text-zinc-200"
           >
             <lunarwerx-apps current="anatomyof" />
+            <lunarwerx-signin />
           </span>
         </span>
       </div>
@@ -198,9 +199,16 @@ watch(
               class="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-zinc-200 bg-white/70 px-1 text-zinc-700 shadow-sm backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-200"
             >
               <lunarwerx-apps current="anatomyof" />
+              <lunarwerx-signin />
             </span>
           </div>
           <RouterView />
+          <lunarwerx-footer
+            name="AnatomyOf"
+            version="1.0.0"
+            repo="https://github.com/LunarWerxs/AnatomyOf"
+            discord="https://lunarwerx.com/discord/anatomyof"
+          />
         </div>
       </div>
     </main>
